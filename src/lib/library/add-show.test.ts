@@ -90,4 +90,46 @@ describe('addShow', () => {
       .eq('show_id', show.id)
     expect(episodes).toHaveLength(3)
   })
+
+  it('rolls back the show insert when an episode insert fails partway through', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const duplicateEpisodeShow: NewShowInput = {
+      ...sampleShow,
+      tmdbId: 42009,
+      episodes: [
+        {
+          tmdbEpisodeId: 101,
+          seasonNumber: 1,
+          episodeNumber: 1,
+          name: 'Pilot',
+          overview: null,
+          airDate: '2011-04-17',
+          stillPath: null,
+          runtime: 45,
+        },
+        {
+          tmdbEpisodeId: 102,
+          seasonNumber: 1,
+          episodeNumber: 1,
+          name: 'Duplicate season/episode number',
+          overview: null,
+          airDate: '2011-04-24',
+          stillPath: null,
+          runtime: 45,
+        },
+      ],
+    }
+
+    await expect(
+      addShow(testUser.supabase, duplicateEpisodeShow),
+    ).rejects.toThrow()
+
+    const { data: shows } = await testUser.supabase
+      .from('shows')
+      .select('*')
+      .eq('tmdb_id', 42009)
+    expect(shows).toHaveLength(0)
+  })
 })

@@ -16,11 +16,12 @@ export async function addShow(
     {
       p_tmdb_id: input.tmdbId,
       p_name: input.name,
-      p_overview: input.overview,
-      p_poster_path: input.posterPath,
-      p_backdrop_path: input.backdropPath,
-      p_status: input.status,
-      p_first_air_date: input.firstAirDate,
+      // generated Args type doesn't reflect that these Postgres params accept null
+      p_overview: input.overview as string,
+      p_poster_path: input.posterPath as string,
+      p_backdrop_path: input.backdropPath as string,
+      p_status: input.status as string,
+      p_first_air_date: input.firstAirDate as string,
       p_genres: input.genres,
       p_episodes: input.episodes.map((episode) => ({
         tmdb_episode_id: episode.tmdbEpisodeId,
