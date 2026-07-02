@@ -44,6 +44,10 @@ interface RawSeasonDetailsResponse {
   }[]
 }
 
+function orNull(value: string | null): string | null {
+  return value?.trim() ? value : null
+}
+
 function requireApiKey(): string {
   const key = process.env.TMDB_API_KEY
   if (!key) {
@@ -78,7 +82,7 @@ export async function searchShows(query: string): Promise<TmdbSearchResult[]> {
     name: result.name,
     overview: result.overview,
     posterPath: result.poster_path,
-    firstAirDate: result.first_air_date,
+    firstAirDate: orNull(result.first_air_date),
   }))
 }
 
@@ -91,7 +95,7 @@ export async function getShowDetails(tmdbId: number): Promise<TmdbShowDetails> {
     posterPath: data.poster_path,
     backdropPath: data.backdrop_path,
     status: data.status,
-    firstAirDate: data.first_air_date,
+    firstAirDate: orNull(data.first_air_date),
     genres: data.genres.map((genre) => genre.name),
     seasons: data.seasons.map(
       (season): TmdbSeasonSummary => ({
@@ -118,7 +122,7 @@ export async function getSeasonDetails(
         episodeNumber: episode.episode_number,
         name: episode.name,
         overview: episode.overview,
-        airDate: episode.air_date,
+        airDate: orNull(episode.air_date),
         stillPath: episode.still_path,
         runtime: episode.runtime,
       }),

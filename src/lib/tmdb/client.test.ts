@@ -76,6 +76,29 @@ describe('tmdb client', () => {
 
       await expect(searchShows('dune')).rejects.toThrow(/404/)
     })
+
+    it('normalizes an empty first_air_date to null', async () => {
+      vi.mocked(fetch).mockResolvedValue(
+        okResponse({
+          page: 1,
+          total_pages: 1,
+          total_results: 1,
+          results: [
+            {
+              id: 1399,
+              name: 'Show Name',
+              overview: 'A show.',
+              poster_path: '/poster.jpg',
+              first_air_date: '',
+            },
+          ],
+        }),
+      )
+
+      const results = await searchShows('show name')
+
+      expect(results[0].firstAirDate).toBeNull()
+    })
   })
 
   describe('getShowDetails', () => {
@@ -117,6 +140,26 @@ describe('tmdb client', () => {
         ],
       })
     })
+
+    it('normalizes an empty first_air_date to null', async () => {
+      vi.mocked(fetch).mockResolvedValue(
+        okResponse({
+          id: 1399,
+          name: 'Show Name',
+          overview: 'A show.',
+          poster_path: '/poster.jpg',
+          backdrop_path: '/backdrop.jpg',
+          status: 'Returning Series',
+          first_air_date: '',
+          genres: [],
+          seasons: [],
+        }),
+      )
+
+      const show = await getShowDetails(1399)
+
+      expect(show.firstAirDate).toBeNull()
+    })
   })
 
   describe('getSeasonDetails', () => {
@@ -156,6 +199,30 @@ describe('tmdb client', () => {
           },
         ],
       })
+    })
+
+    it('normalizes an empty air_date to null', async () => {
+      vi.mocked(fetch).mockResolvedValue(
+        okResponse({
+          season_number: 1,
+          episodes: [
+            {
+              id: 63057,
+              season_number: 1,
+              episode_number: 2,
+              name: 'Unaired Episode',
+              overview: 'Coming soon.',
+              air_date: '',
+              still_path: null,
+              runtime: null,
+            },
+          ],
+        }),
+      )
+
+      const season = await getSeasonDetails(1399, 1)
+
+      expect(season.episodes[0].airDate).toBeNull()
     })
   })
 })
