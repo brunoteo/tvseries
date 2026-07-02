@@ -54,7 +54,10 @@ export async function createTestUserClient(): Promise<{
     supabase,
     userId: created.user.id,
     cleanup: async () => {
-      await adminClient.auth.admin.deleteUser(created.user.id)
+      const { error } = await adminClient.auth.admin.deleteUser(created.user.id)
+      if (error) {
+        throw new Error(`Failed to clean up test user: ${error.message}`)
+      }
     },
   }
 }
