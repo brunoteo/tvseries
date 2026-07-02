@@ -1,0 +1,68 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@/lib/supabase/database.types'
+
+export async function toggleEpisodeWatched(
+  supabase: SupabaseClient<Database>,
+  episodeId: string,
+  watched: boolean,
+): Promise<void> {
+  if (watched) {
+    const { error } = await supabase.from('watched_episodes').upsert(
+      { episode_id: episodeId },
+      { onConflict: 'user_id,episode_id', ignoreDuplicates: true },
+    )
+    if (error) {
+      throw new Error(`Failed to mark episode watched: ${error.message}`)
+    }
+    return
+  }
+
+  const { error } = await supabase
+    .from('watched_episodes')
+    .delete()
+    .eq('episode_id', episodeId)
+
+  if (error) {
+    throw new Error(`Failed to mark episode unwatched: ${error.message}`)
+  }
+}
+
+export async function markSeasonWatched(
+  supabase: SupabaseClient<Database>,
+  showId: string,
+  seasonNumber: number,
+  watched: boolean,
+): Promise<void> {
+  const { data: episodes, error: episodesError } = await supabase
+    .from('episodes')
+    .select('id')
+    .eq('show_id', showId)
+    .eq('season_number', seasonNumber)
+
+  if (episodesError) {
+    throw new Error(`Failed to load season episodes: ${episodesError.message}`)
+  }
+
+  const episodeIds = (episodes ?? []).map((episode) => episode.id)
+  if (episodeIds.length === 0) return
+
+  if (watched) {
+    const { error } = await supabase.from('watched_episodes').upsert(
+      episodeIds.map((episodeId) => ({ episode_id: episodeId })),
+      { onConflict: 'user_id,episode_id', ignoreDuplicates: true },
+    )
+    if (error) {
+      throw new Error(`Failed to mark season watched: ${error.message}`)
+    }
+    return
+  }
+
+  const { error } = await supabase
+    .from('watched_episodes')
+    .delete()
+    .in('episode_id', episodeIds)
+
+  if (error) {
+    throw new Error(`Failed to mark season unwatched: ${error.message}`)
+  }
+}

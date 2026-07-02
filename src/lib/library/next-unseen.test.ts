@@ -1,0 +1,115 @@
+import { describe, it, expect, afterEach } from 'vitest'
+import { createTestUserClient } from './test-helpers'
+import { addShow } from './add-show'
+import { toggleEpisodeWatched } from './watched-episodes'
+import { getNextUnseenEpisode } from './next-unseen'
+import type { NewShowInput } from './types'
+
+const showForNextUnseen: NewShowInput = {
+  tmdbId: 500,
+  name: 'Next Unseen Show',
+  overview: null,
+  posterPath: null,
+  backdropPath: null,
+  status: 'Returning Series',
+  firstAirDate: '2020-01-01',
+  genres: [],
+  episodes: [
+    {
+      tmdbEpisodeId: 1,
+      seasonNumber: 0,
+      episodeNumber: 1,
+      name: 'Special',
+      overview: null,
+      airDate: '2020-01-01',
+      stillPath: null,
+      runtime: 10,
+    },
+    {
+      tmdbEpisodeId: 2,
+      seasonNumber: 1,
+      episodeNumber: 1,
+      name: 'S1E1',
+      overview: null,
+      airDate: '2020-02-01',
+      stillPath: null,
+      runtime: 30,
+    },
+    {
+      tmdbEpisodeId: 3,
+      seasonNumber: 1,
+      episodeNumber: 2,
+      name: 'S1E2',
+      overview: null,
+      airDate: '2020-02-08',
+      stillPath: null,
+      runtime: 30,
+    },
+    {
+      tmdbEpisodeId: 4,
+      seasonNumber: 1,
+      episodeNumber: 3,
+      name: 'S1E3 (unaired)',
+      overview: null,
+      airDate: '2099-01-01',
+      stillPath: null,
+      runtime: 30,
+    },
+  ],
+}
+
+describe('getNextUnseenEpisode', () => {
+  let cleanup: (() => Promise<void>) | undefined
+
+  afterEach(async () => {
+    await cleanup?.()
+    cleanup = undefined
+  })
+
+  it('returns the earliest aired unwatched episode, skipping season 0', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, showForNextUnseen)
+
+    const next = await getNextUnseenEpisode(testUser.supabase, show.id)
+
+    expect(next?.name).toBe('S1E1')
+  });
+
+  it('advances to the next episode once the current one is watched', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, showForNextUnseen)
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('id, name')
+      .eq('show_id', show.id)
+
+    const first = episodes!.find((e) => e.name === 'S1E1')!
+    await toggleEpisodeWatched(testUser.supabase, first.id, true)
+
+    const next = await getNextUnseenEpisode(testUser.supabase, show.id)
+    expect(next?.name).toBe('S1E2')
+  })
+
+  it('excludes unaired episodes even if unwatched', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, showForNextUnseen)
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('id, name')
+      .eq('show_id', show.id)
+
+    for (const name of ['S1E1', 'S1E2']) {
+      const episode = episodes!.find((e) => e.name === name)!
+      await toggleEpisodeWatched(testUser.supabase, episode.id, true)
+    }
+
+    const next = await getNextUnseenEpisode(testUser.supabase, show.id)
+    expect(next).toBeNull()
+  })
+})
