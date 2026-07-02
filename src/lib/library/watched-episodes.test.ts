@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { createTestUserClient } from './test-helpers'
 import { addShow } from './add-show'
-import { toggleEpisodeWatched } from './watched-episodes'
+import { toggleEpisodeWatched, markSeasonWatched } from './watched-episodes'
 import type { NewShowInput } from './types'
 
 const showWithOneEpisode: NewShowInput = {
@@ -106,5 +106,89 @@ describe('toggleEpisodeWatched', () => {
       .select('episode_id')
       .eq('episode_id', episodeId)
     expect(watchedByA).toHaveLength(0)
+  })
+})
+
+const showWithTwoSeasons: NewShowInput = {
+  tmdbId: 300,
+  name: 'Season Mark Show',
+  overview: null,
+  posterPath: null,
+  backdropPath: null,
+  status: 'Ended',
+  firstAirDate: '2020-01-01',
+  genres: [],
+  episodes: [
+    {
+      tmdbEpisodeId: 1,
+      seasonNumber: 1,
+      episodeNumber: 1,
+      name: 'S1E1',
+      overview: null,
+      airDate: '2020-01-01',
+      stillPath: null,
+      runtime: 30,
+    },
+    {
+      tmdbEpisodeId: 2,
+      seasonNumber: 1,
+      episodeNumber: 2,
+      name: 'S1E2',
+      overview: null,
+      airDate: '2020-01-08',
+      stillPath: null,
+      runtime: 30,
+    },
+    {
+      tmdbEpisodeId: 3,
+      seasonNumber: 2,
+      episodeNumber: 1,
+      name: 'S2E1',
+      overview: null,
+      airDate: '2021-01-01',
+      stillPath: null,
+      runtime: 30,
+    },
+  ],
+}
+
+describe('markSeasonWatched', () => {
+  let cleanups: Array<() => Promise<void>> = []
+
+  afterEach(async () => {
+    await Promise.all(cleanups.map((cleanup) => cleanup()))
+    cleanups = []
+  })
+
+  it('marks every episode in a season watched, leaving other seasons untouched', async () => {
+    const testUser = await createTestUserClient()
+    cleanups.push(testUser.cleanup)
+
+    const show = await addShow(testUser.supabase, showWithTwoSeasons)
+
+    await markSeasonWatched(testUser.supabase, show.id, 1, true)
+
+    const { data: watched } = await testUser.supabase
+      .from('watched_episodes')
+      .select('episode_id, episodes!inner(season_number)')
+    expect(watched).toHaveLength(2)
+    expect(
+      watched?.every((row) => row.episodes.season_number === 1),
+    ).toBe(true)
+  })
+
+  it('unmarks every episode in a season', async () => {
+    const testUser = await createTestUserClient()
+    cleanups.push(testUser.cleanup)
+
+    const show = await addShow(testUser.supabase, showWithTwoSeasons)
+
+    await markSeasonWatched(testUser.supabase, show.id, 1, true)
+    await markSeasonWatched(testUser.supabase, show.id, 1, false)
+
+    const { data: watched } = await testUser.supabase
+      .from('watched_episodes')
+      .select('episode_id')
+    expect(watched).toHaveLength(0)
   })
 })
