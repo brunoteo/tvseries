@@ -22,9 +22,7 @@ export function SearchForm() {
     if (!trimmed) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setResults([])
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setError(null)
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(false)
       return
     }
