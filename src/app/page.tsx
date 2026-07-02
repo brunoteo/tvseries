@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { signOut } from './login/actions'
 
@@ -15,6 +16,13 @@ export default async function Home() {
           Signed in as {user?.email ?? 'unknown'}
         </p>
       </div>
+
+      <Link
+        href="/search"
+        className="rounded-md bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-white"
+      >
+        Search shows
+      </Link>
 
       <form action={signOut}>
         <button
