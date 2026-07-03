@@ -35,77 +35,74 @@ export default async function ShowDetailPage({
     progress.total > 0 ? Math.round((progress.watched / progress.total) * 100) : 0
 
   return (
-    <main className="min-h-screen bg-neutral-950 text-neutral-100">
-      <div className="relative h-64 w-full bg-neutral-900 sm:h-80">
-        <Link
-          href="/"
-          className="absolute left-4 top-4 z-10 rounded-md bg-neutral-950/70 px-3 py-1.5 text-sm text-neutral-100 hover:bg-neutral-900"
-        >
-          ← Dashboard
-        </Link>
+    <main className="flex flex-col">
+      <div className="relative h-[280px] w-full">
+        <div className="poster-fallback absolute inset-0" />
         {backdropUrl ? (
           <Image
             src={backdropUrl}
             alt=""
             fill
-            sizes="100vw"
-            className="object-cover opacity-40"
+            sizes="480px"
+            className="object-cover"
             priority
           />
         ) : null}
-      </div>
-
-      <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 pb-16 sm:flex-row sm:items-start">
-        <div className="relative -mt-24 aspect-[2/3] w-40 shrink-0 overflow-hidden rounded-lg border border-neutral-800 bg-neutral-800 sm:w-56">
-          {posterUrl ? (
-            <Image
-              src={posterUrl}
-              alt={show.name}
-              fill
-              sizes="224px"
-              className="object-cover"
-            />
-          ) : null}
-        </div>
-
-        <div className="flex flex-1 flex-col gap-4 pt-4">
-          <div>
-            <h1 className="text-2xl font-semibold">{show.name}</h1>
-            <p className="mt-1 text-sm text-neutral-400">
-              {show.status ?? 'Unknown status'}
-              {show.first_air_date ? ` · ${show.first_air_date.slice(0, 4)}` : ''}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(25,22,16,.2) 0%, rgba(25,22,16,.55) 55%, #191610 100%)',
+          }}
+        />
+        <Link
+          href="/"
+          aria-label="Back to dashboard"
+          className="absolute top-5 left-5 flex h-[38px] w-[38px] items-center justify-center rounded-full border border-border backdrop-blur-md"
+          style={{ background: 'rgba(25,22,16,.6)' }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f4f1ea" strokeWidth="2">
+            <path d="m15 5-7 7 7 7" />
+          </svg>
+        </Link>
+        <div className="absolute inset-x-6 bottom-4 flex items-end gap-4">
+          <div className="poster-fallback relative h-[112px] w-[74px] shrink-0 overflow-hidden rounded-xl border border-border shadow-[0_12px_30px_rgba(0,0,0,.5)]">
+            {posterUrl ? (
+              <Image src={posterUrl} alt={show.name} fill sizes="74px" className="object-cover" />
+            ) : null}
+          </div>
+          <div className="pb-1">
+            <h1 className="font-serif text-[26px] leading-[1.05] text-primary">{show.name}</h1>
+            <p className="mt-1 text-xs text-secondary">
+              {show.first_air_date ? show.first_air_date.slice(0, 4) : 'Unknown year'}
               {show.genres.length > 0 ? ` · ${show.genres.join(', ')}` : ''}
             </p>
           </div>
-
-          {show.overview ? (
-            <p className="text-sm text-neutral-300">{show.overview}</p>
-          ) : null}
-
-          <div className="flex flex-wrap items-center gap-3">
-            <StatusSelect
-              showId={show.id}
-              tmdbId={tmdbIdNumber}
-              initialStatus={show.watch_status}
-            />
-            <RefreshButton showId={show.id} tmdbId={tmdbIdNumber} />
-          </div>
-
-          <div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-800">
-              <div
-                className="h-full bg-neutral-100"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
-            <p className="mt-1 text-xs text-neutral-400">
-              {progress.watched}/{progress.total} episodes
-            </p>
-          </div>
         </div>
       </div>
 
-      <div className="mx-auto max-w-4xl px-6 pb-16">
+      <div className="flex flex-col gap-4 px-6 pt-4">
+        {show.overview ? (
+          <p className="text-[13px] leading-relaxed text-body">{show.overview}</p>
+        ) : null}
+
+        <div className="flex gap-2.5">
+          <StatusSelect showId={show.id} tmdbId={tmdbIdNumber} initialStatus={show.watch_status} />
+          <RefreshButton showId={show.id} tmdbId={tmdbIdNumber} />
+        </div>
+
+        <div>
+          <div className="mb-1.5 flex justify-between text-xs text-muted">
+            <span>Progress</span>
+            <span className="text-gold">
+              {progress.watched} / {progress.total} episodes
+            </span>
+          </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+            <div className="h-full bg-gold" style={{ width: `${progressPercent}%` }} />
+          </div>
+        </div>
+
         <SeasonsAccordion
           showId={show.id}
           tmdbId={tmdbIdNumber}

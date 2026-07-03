@@ -23,9 +23,21 @@ export function RefreshButton({
       type="button"
       onClick={handleClick}
       disabled={isPending}
-      className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm text-neutral-100 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+      aria-label={isPending ? 'Refreshing from TMDB' : 'Refresh from TMDB'}
+      className="flex w-[50px] items-center justify-center rounded-[13px] border border-border bg-surface-strong disabled:opacity-50"
     >
-      {isPending ? 'Refreshing…' : 'Refresh from TMDB'}
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#c9c3b8"
+        strokeWidth="1.8"
+        className={isPending ? 'animate-spin' : undefined}
+      >
+        <path d="M21 12a9 9 0 1 1-3-6.7" />
+        <path d="M21 4v4h-4" />
+      </svg>
     </button>
   )
 }

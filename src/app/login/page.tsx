@@ -8,48 +8,70 @@ export default async function LoginPage({
   const { error } = await searchParams
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-neutral-950 p-6 text-neutral-100">
-      <form
-        action={login}
-        className="w-full max-w-sm space-y-4 rounded-xl border border-neutral-800 bg-neutral-900 p-8"
-      >
-        <h1 className="text-xl font-semibold">Sign in</h1>
+    <main className="relative flex min-h-screen flex-col justify-end overflow-hidden px-7 pb-10">
+      <div className="poster-fallback absolute inset-0 opacity-50" />
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(25,22,16,.35) 0%, rgba(25,22,16,.75) 45%, #191610 100%)',
+        }}
+      />
 
-        {error ? (
-          <p className="rounded-md bg-red-950 px-3 py-2 text-sm text-red-300">
-            {error}
-          </p>
-        ) : null}
+      <div className="relative flex flex-col gap-8">
+        <h1 className="font-serif text-4xl leading-[1.05] text-primary">
+          Welcome back.
+          <br />
+          <span className="italic text-secondary">
+            Pick up where you left off.
+          </span>
+        </h1>
 
-        <label className="block space-y-1">
-          <span className="text-sm text-neutral-400">Email</span>
-          <input
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            className="w-full rounded-md border border-neutral-700 bg-neutral-800 px-3 py-2 outline-none focus:border-neutral-500"
-          />
-        </label>
+        <form action={login} className="flex flex-col gap-4">
+          {error ? (
+            <p className="rounded-xl border border-red-900/50 bg-red-950/60 px-4 py-3 text-sm text-red-300">
+              {error}
+            </p>
+          ) : null}
 
-        <label className="block space-y-1">
-          <span className="text-sm text-neutral-400">Password</span>
-          <input
-            name="password"
-            type="password"
-            required
-            autoComplete="current-password"
-            className="w-full rounded-md border border-neutral-700 bg-neutral-800 px-3 py-2 outline-none focus:border-neutral-500"
-          />
-        </label>
+          <label className="block">
+            <span className="mb-2 block text-xs tracking-wide text-muted">
+              EMAIL
+            </span>
+            <input
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              className="w-full rounded-2xl border border-border bg-surface-strong px-4 py-4 text-sm text-primary outline-none focus:border-gold/60"
+            />
+          </label>
 
-        <button
-          type="submit"
-          className="w-full rounded-md bg-neutral-100 px-3 py-2 font-medium text-neutral-900 hover:bg-white"
-        >
-          Sign in
-        </button>
-      </form>
+          <label className="block">
+            <span className="mb-2 block text-xs tracking-wide text-muted">
+              PASSWORD
+            </span>
+            <input
+              name="password"
+              type="password"
+              required
+              autoComplete="current-password"
+              className="w-full rounded-2xl border border-border bg-surface-strong px-4 py-4 text-sm text-primary outline-none focus:border-gold/60"
+            />
+          </label>
+
+          <button
+            type="submit"
+            className="mt-1 rounded-2xl bg-gold px-4 py-4 text-sm font-semibold text-ink"
+          >
+            Sign in
+          </button>
+        </form>
+
+        <p className="text-center text-sm text-muted">
+          Your own library · <span className="text-gold">private account</span>
+        </p>
+      </div>
     </main>
   )
 }
