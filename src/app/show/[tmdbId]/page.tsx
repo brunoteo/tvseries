@@ -48,8 +48,8 @@ export default async function ShowDetailPage({
         ) : null}
       </div>
 
-      <div className="mx-auto -mt-24 flex max-w-4xl flex-col gap-6 px-6 pb-16 sm:flex-row">
-        <div className="relative aspect-[2/3] w-40 shrink-0 overflow-hidden rounded-lg border border-neutral-800 bg-neutral-800 sm:w-56">
+      <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 pb-16 sm:flex-row sm:items-start">
+        <div className="relative -mt-24 aspect-[2/3] w-40 shrink-0 overflow-hidden rounded-lg border border-neutral-800 bg-neutral-800 sm:w-56">
           {posterUrl ? (
             <Image
               src={posterUrl}
@@ -98,7 +98,7 @@ export default async function ShowDetailPage({
         </div>
       </div>
 
-      <div className="mx-auto max-w-4xl px-6">
+      <div className="mx-auto max-w-4xl px-6 pb-16">
         <SeasonsAccordion
           showId={show.id}
           tmdbId={tmdbIdNumber}
