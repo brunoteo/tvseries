@@ -1,7 +1,11 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { createTestUserClient } from './test-helpers'
 import { addShow } from './add-show'
-import { toggleEpisodeWatched, markSeasonWatched } from './watched-episodes'
+import {
+  toggleEpisodeWatched,
+  markSeasonWatched,
+  getWatchedEpisodeIds,
+} from './watched-episodes'
 import type { NewShowInput } from './types'
 
 const showWithOneEpisode: NewShowInput = {
@@ -190,5 +194,60 @@ describe('markSeasonWatched', () => {
       .from('watched_episodes')
       .select('episode_id')
     expect(watched).toHaveLength(0)
+  })
+})
+
+describe('getWatchedEpisodeIds', () => {
+  let cleanups: Array<() => Promise<void>> = []
+
+  afterEach(async () => {
+    await Promise.all(cleanups.map((cleanup) => cleanup()))
+    cleanups = []
+  })
+
+  it('returns only the watched episode ids for the given show', async () => {
+    const testUser = await createTestUserClient()
+    cleanups.push(testUser.cleanup)
+
+    const showA = await addShow(testUser.supabase, {
+      ...showWithTwoSeasons,
+      tmdbId: 302,
+    })
+    const showB = await addShow(testUser.supabase, {
+      ...showWithTwoSeasons,
+      tmdbId: 303,
+    })
+
+    const { data: episodesA } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', showA.id)
+    const { data: episodesB } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', showB.id)
+
+    await toggleEpisodeWatched(testUser.supabase, episodesA![0].id, true)
+    await toggleEpisodeWatched(testUser.supabase, episodesB![0].id, true)
+
+    const watchedIds = await getWatchedEpisodeIds(testUser.supabase, showA.id)
+
+    expect(watchedIds.has(episodesA![0].id)).toBe(true)
+    expect(watchedIds.has(episodesB![0].id)).toBe(false)
+    expect(watchedIds.size).toBe(1)
+  })
+
+  it('returns an empty set when nothing is watched', async () => {
+    const testUser = await createTestUserClient()
+    cleanups.push(testUser.cleanup)
+
+    const show = await addShow(testUser.supabase, {
+      ...showWithTwoSeasons,
+      tmdbId: 304,
+    })
+
+    const watchedIds = await getWatchedEpisodeIds(testUser.supabase, show.id)
+
+    expect(watchedIds.size).toBe(0)
   })
 })

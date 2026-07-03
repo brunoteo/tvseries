@@ -66,3 +66,19 @@ export async function markSeasonWatched(
     throw new Error(`Failed to mark season unwatched: ${error.message}`)
   }
 }
+
+export async function getWatchedEpisodeIds(
+  supabase: SupabaseClient<Database>,
+  showId: string,
+): Promise<Set<string>> {
+  const { data, error } = await supabase
+    .from('watched_episodes')
+    .select('episode_id, episodes!inner(show_id)')
+    .eq('episodes.show_id', showId)
+
+  if (error) {
+    throw new Error(`Failed to load watched episodes: ${error.message}`)
+  }
+
+  return new Set((data ?? []).map((row) => row.episode_id))
+}
