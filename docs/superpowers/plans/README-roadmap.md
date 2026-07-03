@@ -12,7 +12,7 @@ actually produced.
 | 1 | **Foundation & Auth** | Supabase client wiring, env config, auth middleware, login page, protected app shell | Log in; unauthenticated users are redirected to `/login` | `2026-07-02-phase-1-foundation-auth.md` |
 | 2 | **Data model & library service** | DB migrations (`shows`, `episodes`, `watched_episodes` + RLS); library service functions (add / progress / next-unseen / mark) with tests — no UI | Core watch-state logic proven by tests | `2026-07-02-phase-2-data-model-library-service.md` |
 | 3 | **TMDB client, Search & Add** | Typed TMDB client; search endpoint + debounced search page; add-to-library flow | Search TMDB and add a show — it lands in the DB | `2026-07-03-phase-3-tmdb-search-add.md` |
-| 4 | **Show detail & tracking** | Show detail page; seasons accordion; episode/season watched toggles; status selector; progress bar; refresh button | Track a show end to end | _TBD after Phase 3_ |
+| 4 | **Show detail & tracking** | Show detail page; seasons accordion; episode/season watched toggles; status selector; progress bar; refresh button | Track a show end to end | `2026-07-03-phase-4-show-detail-tracking.md` |
 | 5 | **Library & Dashboard** | Library grid with filters + progress overlays; dashboard (Continue Watching, Recently Aired) | Full MVP | _TBD after Phase 4_ |
 
 ## Notes

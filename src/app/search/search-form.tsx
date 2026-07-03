@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { useEffect, useState, useTransition } from 'react'
 import { addShowToLibrary } from './actions'
 import { tmdbImageUrl } from '@/lib/tmdb/image'
@@ -110,18 +111,23 @@ export function SearchForm() {
                 <p className="text-xs text-neutral-400">
                   {result.firstAirDate?.slice(0, 4) ?? 'Unknown year'}
                 </p>
-                <button
-                  type="button"
-                  disabled={alreadyAdded || (isPending && addingId === result.tmdbId)}
-                  onClick={() => handleAdd(result.tmdbId)}
-                  className="mt-auto rounded-md border border-neutral-700 px-3 py-1.5 text-sm text-neutral-100 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {alreadyAdded
-                    ? 'In library'
-                    : isPending && addingId === result.tmdbId
-                      ? 'Adding…'
-                      : 'Add'}
-                </button>
+                {alreadyAdded ? (
+                  <Link
+                    href={`/show/${result.tmdbId}`}
+                    className="mt-auto rounded-md border border-neutral-700 px-3 py-1.5 text-center text-sm text-neutral-100 hover:bg-neutral-800"
+                  >
+                    View in library
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={isPending && addingId === result.tmdbId}
+                    onClick={() => handleAdd(result.tmdbId)}
+                    className="mt-auto rounded-md border border-neutral-700 px-3 py-1.5 text-sm text-neutral-100 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isPending && addingId === result.tmdbId ? 'Adding…' : 'Add'}
+                  </button>
+                )}
               </div>
             </div>
           )
