@@ -18,10 +18,7 @@ function groupBySeason(episodes: Episode[]): SeasonGroup[] {
   }
   return Array.from(bySeasonNumber.entries())
     .sort(([a], [b]) => a - b)
-    .map(([seasonNumber, seasonEpisodes]) => ({
-      seasonNumber,
-      episodes: seasonEpisodes,
-    }))
+    .map(([seasonNumber, seasonEpisodes]) => ({ seasonNumber, episodes: seasonEpisodes }))
 }
 
 function seasonLabel(seasonNumber: number): string {
@@ -39,9 +36,7 @@ export function SeasonsAccordion({
   episodes: Episode[]
   initialWatchedIds: string[]
 }) {
-  const [watchedIds, setWatchedIds] = useState<Set<string>>(
-    () => new Set(initialWatchedIds),
-  )
+  const [watchedIds, setWatchedIds] = useState<Set<string>>(() => new Set(initialWatchedIds))
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
   const [, startTransition] = useTransition()
 
@@ -74,11 +69,7 @@ export function SeasonsAccordion({
     })
   }
 
-  function handleSeasonToggle(
-    seasonNumber: number,
-    seasonEpisodes: Episode[],
-    watched: boolean,
-  ) {
+  function handleSeasonToggle(seasonNumber: number, seasonEpisodes: Episode[], watched: boolean) {
     setWatchedIds((prev) => {
       const next = new Set(prev)
       for (const episode of seasonEpisodes) {
@@ -96,70 +87,73 @@ export function SeasonsAccordion({
   }
 
   return (
-    <div className="mt-8 flex flex-col gap-2">
+    <div className="mt-2 flex flex-col gap-2.5 pb-10">
       {seasons.map(({ seasonNumber, episodes: seasonEpisodes }) => {
-        const allWatched = seasonEpisodes.every((episode) =>
-          watchedIds.has(episode.id),
-        )
+        const allWatched = seasonEpisodes.every((episode) => watchedIds.has(episode.id))
         const isExpanded = expanded.has(seasonNumber)
-        const watchedCount = seasonEpisodes.filter((episode) =>
-          watchedIds.has(episode.id),
-        ).length
+        const watchedCount = seasonEpisodes.filter((episode) => watchedIds.has(episode.id)).length
 
         return (
-          <div
-            key={seasonNumber}
-            className="rounded-lg border border-neutral-800 bg-neutral-900"
-          >
+          <div key={seasonNumber} className="overflow-hidden rounded-2xl border border-border-soft bg-surface">
             <div className="flex items-center justify-between gap-4 p-4">
               <button
                 type="button"
                 onClick={() => toggleExpanded(seasonNumber)}
-                className="flex-1 text-left text-sm font-medium text-neutral-100"
+                className="flex-1 text-left text-[15px] font-semibold text-primary"
               >
-                {isExpanded ? '▾' : '▸'} {seasonLabel(seasonNumber)}{' '}
-                <span className="text-neutral-400">
-                  ({watchedCount}/{seasonEpisodes.length})
+                {seasonLabel(seasonNumber)}{' '}
+                <span className="font-normal text-muted">
+                  {watchedCount}/{seasonEpisodes.length}
                 </span>
+                <span className="ml-2 inline-block text-xs text-muted">{isExpanded ? '▾' : '▸'}</span>
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  handleSeasonToggle(seasonNumber, seasonEpisodes, !allWatched)
-                }
-                className="shrink-0 rounded-md border border-neutral-700 px-3 py-1 text-xs text-neutral-100 hover:bg-neutral-800"
+                onClick={() => handleSeasonToggle(seasonNumber, seasonEpisodes, !allWatched)}
+                className="shrink-0 rounded-full border px-2.5 py-1 text-[11px]"
+                style={{ borderColor: 'rgba(231,183,104,.35)', color: '#e7b768' }}
               >
-                {allWatched ? 'Mark season unwatched' : 'Mark season watched'}
+                {allWatched ? 'Mark unwatched' : 'Mark all'}
               </button>
             </div>
 
             {isExpanded ? (
-              <ul className="flex flex-col gap-3 border-t border-neutral-800 p-4">
-                {seasonEpisodes.map((episode) => (
-                  <li key={episode.id} className="flex items-start gap-3">
-                    <input
-                      type="checkbox"
-                      checked={watchedIds.has(episode.id)}
-                      onChange={(event) =>
-                        handleEpisodeToggle(episode.id, event.target.checked)
-                      }
-                      className="mt-1"
-                    />
-                    <div>
-                      <p className="text-sm text-neutral-100">
-                        E{episode.episode_number} · {episode.name ?? 'Untitled'}
-                      </p>
-                      <p className="text-xs text-neutral-400">
-                        {episode.air_date ?? 'Unknown air date'}
-                      </p>
-                      {episode.overview ? (
-                        <p className="mt-1 text-xs text-neutral-500">
-                          {episode.overview}
-                        </p>
-                      ) : null}
-                    </div>
-                  </li>
-                ))}
+              <ul className="flex flex-col gap-1 border-t border-border-soft px-2 py-1.5">
+                {seasonEpisodes.map((episode) => {
+                  const watched = watchedIds.has(episode.id)
+                  return (
+                    <li key={episode.id}>
+                      <label className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-white/[0.02]">
+                        <input
+                          type="checkbox"
+                          checked={watched}
+                          onChange={(event) => handleEpisodeToggle(episode.id, event.target.checked)}
+                          className="sr-only"
+                        />
+                        <span
+                          className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.6px]"
+                          style={
+                            watched
+                              ? { background: '#e7b768', borderColor: '#e7b768' }
+                              : { borderColor: 'rgba(255,255,255,.2)' }
+                          }
+                        >
+                          {watched ? (
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#241f14" strokeWidth="3">
+                              <path d="m5 12 5 5 9-11" />
+                            </svg>
+                          ) : null}
+                        </span>
+                        <span
+                          className={`flex-1 text-[13px] ${watched ? 'text-primary' : 'text-secondary'}`}
+                        >
+                          E{episode.episode_number} · {episode.name ?? 'Untitled'}
+                        </span>
+                        <span className="text-[11px] text-faint">{episode.air_date ?? 'Unknown'}</span>
+                      </label>
+                    </li>
+                  )
+                })}
               </ul>
             ) : null}
           </div>
