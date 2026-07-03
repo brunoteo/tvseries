@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getShowByTmdbId } from '@/lib/library/get-show'
 import { getProgress } from '@/lib/library/progress'
@@ -36,6 +37,12 @@ export default async function ShowDetailPage({
   return (
     <main className="min-h-screen bg-neutral-950 text-neutral-100">
       <div className="relative h-64 w-full bg-neutral-900 sm:h-80">
+        <Link
+          href="/"
+          className="absolute left-4 top-4 z-10 rounded-md bg-neutral-950/70 px-3 py-1.5 text-sm text-neutral-100 hover:bg-neutral-900"
+        >
+          ← Dashboard
+        </Link>
         {backdropUrl ? (
           <Image
             src={backdropUrl}

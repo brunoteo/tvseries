@@ -13,7 +13,7 @@ actually produced.
 | 2 | **Data model & library service** | DB migrations (`shows`, `episodes`, `watched_episodes` + RLS); library service functions (add / progress / next-unseen / mark) with tests — no UI | Core watch-state logic proven by tests | `2026-07-02-phase-2-data-model-library-service.md` |
 | 3 | **TMDB client, Search & Add** | Typed TMDB client; search endpoint + debounced search page; add-to-library flow | Search TMDB and add a show — it lands in the DB | `2026-07-03-phase-3-tmdb-search-add.md` |
 | 4 | **Show detail & tracking** | Show detail page; seasons accordion; episode/season watched toggles; status selector; progress bar; refresh button | Track a show end to end | `2026-07-03-phase-4-show-detail-tracking.md` |
-| 5 | **Library & Dashboard** | Library grid with filters + progress overlays; dashboard (Continue Watching, Recently Aired) | Full MVP | _TBD after Phase 4_ |
+| 5 | **Library & Dashboard** | Library grid with filters + progress overlays; dashboard (Continue Watching, Recently Aired) | Full MVP | `2026-07-03-phase-5-library-dashboard.md` |
 
 ## Notes
 
