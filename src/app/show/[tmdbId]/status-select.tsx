@@ -32,17 +32,27 @@ export function StatusSelect({
   }
 
   return (
-    <select
-      value={status}
-      onChange={handleChange}
-      disabled={isPending}
-      className="rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1.5 text-sm text-neutral-100 disabled:opacity-50"
-    >
-      {STATUS_OPTIONS.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+    <div className="relative flex-1">
+      <select
+        value={status}
+        onChange={handleChange}
+        disabled={isPending}
+        className="w-full appearance-none rounded-[13px] border px-4 py-3 text-center text-sm font-semibold outline-none disabled:opacity-50"
+        style={{
+          background: 'rgba(231,183,104,.14)',
+          borderColor: 'rgba(231,183,104,.35)',
+          color: '#e7b768',
+        }}
+      >
+        {STATUS_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value} className="bg-[#191610] text-primary">
+            ● {option.label}
+          </option>
+        ))}
+      </select>
+      <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-xs text-gold">
+        ▾
+      </span>
+    </div>
   )
 }
