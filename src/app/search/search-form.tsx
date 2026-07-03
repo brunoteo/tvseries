@@ -70,69 +70,80 @@ export function SearchForm() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
-      <input
-        type="search"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search TV shows…"
-        autoFocus
-        className="w-full rounded-md border border-neutral-700 bg-neutral-800 px-3 py-2 text-neutral-100 outline-none focus:border-neutral-500"
-      />
-
-      {loading ? <p className="mt-4 text-neutral-400">Searching…</p> : null}
-      {error ? <p className="mt-4 text-red-400">{error}</p> : null}
-
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-        {results.map((result) => {
-          const alreadyAdded = result.inLibrary || addedIds.has(result.tmdbId)
-          const posterUrl = tmdbImageUrl(result.posterPath)
-
-          return (
-            <div
-              key={result.tmdbId}
-              className="flex flex-col overflow-hidden rounded-lg border border-neutral-800 bg-neutral-900"
-            >
-              <div className="relative aspect-[2/3] bg-neutral-800">
-                {posterUrl ? (
-                  <Image
-                    src={posterUrl}
-                    alt={result.name}
-                    fill
-                    sizes="(max-width: 640px) 50vw, 25vw"
-                    className="object-cover"
-                  />
-                ) : null}
-              </div>
-              <div className="flex flex-1 flex-col gap-2 p-3">
-                <p className="text-sm font-medium text-neutral-100">
-                  {result.name}
-                </p>
-                <p className="text-xs text-neutral-400">
-                  {result.firstAirDate?.slice(0, 4) ?? 'Unknown year'}
-                </p>
-                {alreadyAdded ? (
-                  <Link
-                    href={`/show/${result.tmdbId}`}
-                    className="mt-auto rounded-md border border-neutral-700 px-3 py-1.5 text-center text-sm text-neutral-100 hover:bg-neutral-800"
-                  >
-                    View in library
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={isPending && addingId === result.tmdbId}
-                    onClick={() => handleAdd(result.tmdbId)}
-                    className="mt-auto rounded-md border border-neutral-700 px-3 py-1.5 text-sm text-neutral-100 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {isPending && addingId === result.tmdbId ? 'Adding…' : 'Add'}
-                  </button>
-                )}
-              </div>
-            </div>
-          )
-        })}
+    <div className="flex flex-col gap-5">
+      <div className="flex items-center gap-2.5 rounded-2xl border border-border bg-surface-strong px-4 py-3.5">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8f8a80" strokeWidth="1.8">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search TV shows…"
+          autoFocus
+          className="w-full bg-transparent text-[15px] text-primary outline-none placeholder:text-muted"
+        />
       </div>
+
+      {loading ? <p className="text-sm text-muted">Searching…</p> : null}
+      {error ? <p className="text-sm text-red-400">{error}</p> : null}
+
+      {results.length > 0 ? (
+        <div>
+          <h2 className="mb-1 text-xs tracking-[0.14em] text-muted uppercase">Results</h2>
+          <div className="flex flex-col">
+            {results.map((result) => {
+              const alreadyAdded = result.inLibrary || addedIds.has(result.tmdbId)
+              const posterUrl = tmdbImageUrl(result.posterPath)
+
+              return (
+                <div
+                  key={result.tmdbId}
+                  className="flex gap-3.5 border-b border-border-soft py-3 last:border-b-0"
+                >
+                  <div className="poster-fallback relative h-[93px] w-[62px] shrink-0 overflow-hidden rounded-[11px]">
+                    {posterUrl ? (
+                      <Image
+                        src={posterUrl}
+                        alt={result.name}
+                        fill
+                        sizes="62px"
+                        className="object-cover"
+                      />
+                    ) : null}
+                  </div>
+                  <div className="flex flex-1 flex-col justify-center gap-2.5">
+                    <div>
+                      <p className="font-serif text-lg text-primary">{result.name}</p>
+                      <p className="text-xs text-muted">
+                        {result.firstAirDate?.slice(0, 4) ?? 'Unknown year'}
+                      </p>
+                    </div>
+                    {alreadyAdded ? (
+                      <Link
+                        href={`/show/${result.tmdbId}`}
+                        className="self-start rounded-full border border-border px-4 py-1.5 text-[13px] text-secondary"
+                      >
+                        In library ✓
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isPending && addingId === result.tmdbId}
+                        onClick={() => handleAdd(result.tmdbId)}
+                        className="self-start rounded-full bg-gold px-4 py-1.5 text-[13px] font-semibold text-ink disabled:opacity-50"
+                      >
+                        {isPending && addingId === result.tmdbId ? 'Adding…' : '＋ Add'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }
