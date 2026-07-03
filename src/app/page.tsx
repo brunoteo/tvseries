@@ -2,8 +2,16 @@ import Link from 'next/link'
 import { getContinueWatching } from '@/lib/library/continue-watching'
 import { getRecentlyAired } from '@/lib/library/recently-aired'
 import { createClient } from '@/lib/supabase/server'
-import { ContinueWatchingCard } from './continue-watching-card'
+import { tmdbImageUrl } from '@/lib/tmdb/image'
+import { ContinueWatchingHero, ContinueWatchingThumb } from './continue-watching-card'
 import { signOut } from './login/actions'
+
+function getGreeting(date: Date): string {
+  const hour = date.getHours()
+  if (hour < 12) return 'Good morning'
+  if (hour < 18) return 'Good afternoon'
+  return 'Good evening'
+}
 
 export default async function Home() {
   const supabase = await createClient()
@@ -16,87 +24,87 @@ export default async function Home() {
     getRecentlyAired(supabase),
   ])
 
+  const [hero, ...rest] = continueWatching
+
   return (
-    <main className="min-h-screen bg-neutral-950 p-6 text-neutral-100">
-      <div className="mx-auto max-w-5xl">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold">TV Series Tracker</h1>
-            <p className="mt-1 text-sm text-neutral-400">
-              Signed in as {user?.email ?? 'unknown'}
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/search"
-              className="rounded-md bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-white"
-            >
-              Search shows
-            </Link>
-            <Link
-              href="/library"
-              className="rounded-md border border-neutral-700 px-4 py-2 text-sm text-neutral-100 hover:bg-neutral-800"
-            >
-              Library
-            </Link>
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="rounded-md border border-neutral-700 px-4 py-2 text-sm hover:bg-neutral-800"
-              >
-                Sign out
-              </button>
-            </form>
+    <main className="flex flex-col gap-8 px-6 pt-4">
+      <div className="flex items-end justify-between">
+        <p className="text-sm text-muted">{getGreeting(new Date())}</p>
+        <div className="flex items-center gap-3">
+          <form action={signOut}>
+            <button type="submit" className="text-xs text-faint hover:text-muted">
+              Sign out
+            </button>
+          </form>
+          <div
+            className="flex h-10 w-10 items-center justify-center rounded-full font-serif text-base text-ink"
+            style={{ background: 'linear-gradient(135deg, #e7b768, #8a6a2e)' }}
+          >
+            {(user?.email?.[0] ?? '?').toUpperCase()}
           </div>
         </div>
+      </div>
 
-        <section className="mt-10">
-          <h2 className="text-lg font-medium">Continue Watching</h2>
-          {continueWatching.length === 0 ? (
-            <p className="mt-2 text-sm text-neutral-400">
-              Nothing to continue — mark a show as Watching to see it here.
-            </p>
-          ) : (
-            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-              {continueWatching.map(({ show, nextEpisode }) => (
-                <ContinueWatchingCard
-                  key={show.id}
-                  show={show}
-                  nextEpisode={nextEpisode}
-                />
-              ))}
-            </div>
-          )}
-        </section>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xs tracking-[0.14em] text-muted uppercase">
+          Continue watching
+        </h2>
+        {hero ? (
+          <div className="flex flex-col gap-3">
+            <ContinueWatchingHero show={hero.show} nextEpisode={hero.nextEpisode} />
+            {rest.length > 0 ? (
+              <div className="flex gap-3">
+                {rest.map(({ show, nextEpisode }) => (
+                  <ContinueWatchingThumb
+                    key={show.id}
+                    show={show}
+                    nextEpisode={nextEpisode}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <p className="text-sm text-body">
+            Nothing to continue — mark a show as Watching to see it here.
+          </p>
+        )}
+      </section>
 
-        <section className="mt-10">
-          <h2 className="text-lg font-medium">Recently Aired</h2>
-          {recentlyAired.length === 0 ? (
-            <p className="mt-2 text-sm text-neutral-400">
-              Nothing aired in the last two weeks.
-            </p>
-          ) : (
-            <ul className="mt-4 flex flex-col gap-2">
-              {recentlyAired.map(({ show, episode }) => (
-                <li key={episode.id}>
-                  <Link
-                    href={`/show/${show.tmdb_id}`}
-                    className="flex items-center justify-between rounded-md border border-neutral-800 bg-neutral-900 px-4 py-2 hover:bg-neutral-800"
-                  >
-                    <span className="text-sm text-neutral-100">
-                      {show.name} · S{episode.season_number}E
-                      {episode.episode_number} · {episode.name ?? 'Untitled'}
-                    </span>
-                    <span className="text-xs text-neutral-400">
-                      {episode.air_date}
-                    </span>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xs tracking-[0.14em] text-muted uppercase">
+          Recently aired
+        </h2>
+        {recentlyAired.length === 0 ? (
+          <p className="text-sm text-body">Nothing aired in the last two weeks.</p>
+        ) : (
+          <ul className="flex flex-col">
+            {recentlyAired.map(({ show, episode }) => {
+              const thumbUrl = tmdbImageUrl(show.poster_path, 'w200')
+              return (
+                <li key={episode.id} className="border-b border-border-soft last:border-b-0">
+                  <Link href={`/show/${show.tmdb_id}`} className="flex items-center gap-3.5 py-2.5">
+                    <div
+                      className="poster-fallback h-11 w-11 shrink-0 overflow-hidden rounded-[10px] bg-cover bg-center"
+                      style={thumbUrl ? { backgroundImage: `url(${thumbUrl})` } : undefined}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-primary">
+                        {show.name}{' '}
+                        <span className="font-normal text-faint">
+                          · S{episode.season_number} E{episode.episode_number}
+                        </span>
+                      </p>
+                      <p className="truncate text-xs text-muted">{episode.name ?? 'Untitled'}</p>
+                    </div>
+                    <span className="shrink-0 text-xs text-muted">{episode.air_date}</span>
                   </Link>
                 </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+              )
+            })}
+          </ul>
+        )}
+      </section>
     </main>
   )
 }

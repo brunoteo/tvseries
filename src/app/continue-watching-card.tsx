@@ -7,7 +7,7 @@ import { markEpisodeWatched } from './actions'
 import type { Episode, Show } from '@/lib/library/types'
 import { tmdbImageUrl } from '@/lib/tmdb/image'
 
-export function ContinueWatchingCard({
+export function ContinueWatchingHero({
   show,
   nextEpisode,
 }: {
@@ -15,7 +15,7 @@ export function ContinueWatchingCard({
   nextEpisode: Episode
 }) {
   const [isPending, startTransition] = useTransition()
-  const posterUrl = tmdbImageUrl(show.poster_path)
+  const backdropUrl = tmdbImageUrl(show.backdrop_path, 'w500')
 
   function handleMarkWatched() {
     startTransition(async () => {
@@ -24,38 +24,87 @@ export function ContinueWatchingCard({
   }
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg border border-neutral-800 bg-neutral-900">
-      <Link href={`/show/${show.tmdb_id}`} className="relative aspect-[2/3] bg-neutral-800">
-        {posterUrl ? (
+    <div className="relative aspect-[16/11] overflow-hidden rounded-[22px]">
+      <div className="poster-fallback absolute inset-0" />
+      {backdropUrl ? (
+        <Image
+          src={backdropUrl}
+          alt=""
+          fill
+          sizes="(max-width: 480px) 100vw, 448px"
+          className="object-cover"
+        />
+      ) : null}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(25,22,16,0) 30%, rgba(25,22,16,.95) 100%)',
+        }}
+      />
+      <div className="absolute inset-x-4 bottom-4">
+        <Link href={`/show/${show.tmdb_id}`} className="font-serif text-2xl text-primary">
+          {show.name}
+        </Link>
+        <p className="mt-0.5 text-[13px] text-secondary">
+          Next · S{nextEpisode.season_number} E{nextEpisode.episode_number}
+          {nextEpisode.name ? ` — ${nextEpisode.name}` : ''}
+        </p>
+        <div className="mt-3.5 flex gap-2.5">
+          <Link
+            href={`/show/${show.tmdb_id}`}
+            className="flex-1 rounded-xl bg-gold py-2.5 text-center text-sm font-semibold text-ink"
+          >
+            ▶ Resume
+          </Link>
+          <button
+            type="button"
+            onClick={handleMarkWatched}
+            disabled={isPending}
+            aria-label="Mark episode watched"
+            className="flex w-11 items-center justify-center rounded-xl border border-border bg-surface-strong text-base disabled:opacity-50"
+          >
+            ✓
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function ContinueWatchingThumb({
+  show,
+  nextEpisode,
+}: {
+  show: Show
+  nextEpisode: Episode
+}) {
+  const thumbUrl = tmdbImageUrl(show.backdrop_path ?? show.poster_path, 'w342')
+
+  return (
+    <Link href={`/show/${show.tmdb_id}`} className="flex-1">
+      <div className="poster-fallback relative aspect-[16/10] overflow-hidden rounded-xl">
+        {thumbUrl ? (
           <Image
-            src={posterUrl}
-            alt={show.name}
+            src={thumbUrl}
+            alt=""
             fill
-            sizes="(max-width: 640px) 50vw, 25vw"
+            sizes="(max-width: 480px) 50vw, 224px"
             className="object-cover"
           />
         ) : null}
-      </Link>
-      <div className="flex flex-1 flex-col gap-2 p-3">
-        <Link
-          href={`/show/${show.tmdb_id}`}
-          className="text-sm font-medium text-neutral-100 hover:underline"
+        <div
+          className="absolute inset-0 flex items-end p-2"
+          style={{
+            background: 'linear-gradient(180deg, transparent, rgba(25,22,16,.9))',
+          }}
         >
-          {show.name}
-        </Link>
-        <p className="text-xs text-neutral-400">
-          S{nextEpisode.season_number}E{nextEpisode.episode_number} ·{' '}
-          {nextEpisode.name ?? 'Untitled'}
-        </p>
-        <button
-          type="button"
-          onClick={handleMarkWatched}
-          disabled={isPending}
-          className="mt-auto rounded-md border border-neutral-700 px-3 py-1.5 text-sm text-neutral-100 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isPending ? 'Marking…' : 'Mark watched'}
-        </button>
+          <span className="text-[11px] font-medium text-primary">{show.name}</span>
+        </div>
       </div>
-    </div>
+      <p className="mt-1.5 text-[11px] text-muted">
+        S{nextEpisode.season_number} E{nextEpisode.episode_number}
+      </p>
+    </Link>
   )
 }
