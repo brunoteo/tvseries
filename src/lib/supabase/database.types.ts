@@ -214,6 +214,20 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      refresh_show_with_episodes: {
+        Args: {
+          p_backdrop_path: string
+          p_episodes: Json
+          p_first_air_date: string
+          p_genres: string[]
+          p_name: string
+          p_overview: string
+          p_poster_path: string
+          p_show_id: string
+          p_status: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       watch_status: "watching" | "plan_to_watch" | "completed" | "dropped"
