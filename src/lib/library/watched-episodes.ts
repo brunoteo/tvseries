@@ -67,6 +67,24 @@ export async function markSeasonWatched(
   }
 }
 
+export async function getLastWatchedAt(
+  supabase: SupabaseClient<Database>,
+  showId: string,
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('watched_episodes')
+    .select('watched_at, episodes!inner(show_id)')
+    .eq('episodes.show_id', showId)
+    .order('watched_at', { ascending: false })
+    .limit(1)
+
+  if (error) {
+    throw new Error(`Failed to load last watched time: ${error.message}`)
+  }
+
+  return data?.[0]?.watched_at ?? null
+}
+
 export async function getWatchedEpisodeIds(
   supabase: SupabaseClient<Database>,
   showId: string,

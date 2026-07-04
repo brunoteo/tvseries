@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/database.types'
 import { getNextUnseenEpisode } from './next-unseen'
 import type { Episode, Show } from './types'
+import { getLastWatchedAt } from './watched-episodes'
 
 export interface ContinueWatchingItem {
   show: Show
@@ -24,10 +25,25 @@ export async function getContinueWatching(
 
   const items = await Promise.all(
     shows.map(async (show) => {
-      const nextEpisode = await getNextUnseenEpisode(supabase, show.id)
-      return nextEpisode ? { show, nextEpisode } : null
+      const [nextEpisode, lastWatchedAt] = await Promise.all([
+        getNextUnseenEpisode(supabase, show.id),
+        getLastWatchedAt(supabase, show.id),
+      ])
+      return nextEpisode ? { show, nextEpisode, lastWatchedAt } : null
     }),
   )
 
-  return items.filter((item): item is ContinueWatchingItem => item !== null)
+  const found = items.filter(
+    (item): item is ContinueWatchingItem & { lastWatchedAt: string | null } =>
+      item !== null,
+  )
+
+  found.sort((a, b) => {
+    if (a.lastWatchedAt === b.lastWatchedAt) return 0
+    if (a.lastWatchedAt === null) return 1
+    if (b.lastWatchedAt === null) return -1
+    return b.lastWatchedAt.localeCompare(a.lastWatchedAt)
+  })
+
+  return found.map(({ show, nextEpisode }) => ({ show, nextEpisode }))
 }

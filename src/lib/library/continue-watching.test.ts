@@ -119,4 +119,73 @@ describe('getContinueWatching', () => {
 
     expect(result).toHaveLength(0)
   })
+
+  it('orders items by most recently watched episode, most recent first', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const showA = await addShow(testUser.supabase, { ...pastShow, tmdbId: 810 })
+    await setWatchStatus(testUser.supabase, showA.id, 'watching')
+    const showB = await addShow(testUser.supabase, { ...pastShow, tmdbId: 811 })
+    await setWatchStatus(testUser.supabase, showB.id, 'watching')
+
+    const { data: episodesA } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', showA.id)
+      .eq('episode_number', 1)
+    const { data: episodesB } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', showB.id)
+      .eq('episode_number', 1)
+
+    await testUser.supabase
+      .from('watched_episodes')
+      .insert({ episode_id: episodesA![0].id, watched_at: '2020-01-01T00:00:00Z' })
+    await testUser.supabase
+      .from('watched_episodes')
+      .insert({ episode_id: episodesB![0].id, watched_at: '2020-06-01T00:00:00Z' })
+
+    const result = await getContinueWatching(testUser.supabase)
+
+    expect(result.map((item) => item.show.id)).toEqual([showB.id, showA.id])
+  })
+
+  it('falls back to added_at order for shows with no watched episodes', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const showA = await addShow(testUser.supabase, { ...pastShow, tmdbId: 812 })
+    await setWatchStatus(testUser.supabase, showA.id, 'watching')
+    const showB = await addShow(testUser.supabase, { ...pastShow, tmdbId: 813 })
+    await setWatchStatus(testUser.supabase, showB.id, 'watching')
+
+    const result = await getContinueWatching(testUser.supabase)
+
+    expect(result.map((item) => item.show.id)).toEqual([showA.id, showB.id])
+  })
+
+  it('ranks a watched show above an unwatched show regardless of added_at', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const unwatched = await addShow(testUser.supabase, { ...pastShow, tmdbId: 814 })
+    await setWatchStatus(testUser.supabase, unwatched.id, 'watching')
+    const watched = await addShow(testUser.supabase, { ...pastShow, tmdbId: 815 })
+    await setWatchStatus(testUser.supabase, watched.id, 'watching')
+
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', watched.id)
+      .eq('episode_number', 1)
+    await testUser.supabase
+      .from('watched_episodes')
+      .insert({ episode_id: episodes![0].id, watched_at: '2020-01-01T00:00:00Z' })
+
+    const result = await getContinueWatching(testUser.supabase)
+
+    expect(result.map((item) => item.show.id)).toEqual([watched.id, unwatched.id])
+  })
 })
