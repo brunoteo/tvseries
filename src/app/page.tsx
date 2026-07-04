@@ -28,21 +28,19 @@ export default async function Home() {
 
   return (
     <main className="flex flex-col gap-8 px-6 pt-4">
-      <div className="flex items-end justify-between">
+      <div className="flex items-center justify-between">
         <p className="text-sm text-muted">{getGreeting(new Date())}</p>
-        <div className="flex items-center gap-3">
-          <form action={signOut}>
-            <button type="submit" className="text-xs text-faint hover:text-muted">
-              Sign out
-            </button>
-          </form>
-          <div
+        <form action={signOut}>
+          <button
+            type="submit"
+            aria-label="Sign out"
+            title="Sign out"
             className="flex h-10 w-10 items-center justify-center rounded-full font-serif text-base text-ink"
             style={{ background: 'linear-gradient(135deg, #e7b768, #8a6a2e)' }}
           >
             {(user?.email?.[0] ?? '?').toUpperCase()}
-          </div>
-        </div>
+          </button>
+        </form>
       </div>
 
       <section className="flex flex-col gap-3">
@@ -53,7 +51,7 @@ export default async function Home() {
           <div className="flex flex-col gap-3">
             <ContinueWatchingHero show={hero.show} nextEpisode={hero.nextEpisode} />
             {rest.length > 0 ? (
-              <div className="flex gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 {rest.map(({ show, nextEpisode }) => (
                   <ContinueWatchingThumb
                     key={show.id}

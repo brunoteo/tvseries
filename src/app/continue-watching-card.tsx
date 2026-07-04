@@ -82,7 +82,7 @@ export function ContinueWatchingThumb({
   const thumbUrl = tmdbImageUrl(show.backdrop_path ?? show.poster_path, 'w342')
 
   return (
-    <Link href={`/show/${show.tmdb_id}`} className="flex-1">
+    <Link href={`/show/${show.tmdb_id}`} className="block">
       <div className="poster-fallback relative aspect-[16/10] overflow-hidden rounded-xl">
         {thumbUrl ? (
           <Image
