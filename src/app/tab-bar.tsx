@@ -58,7 +58,7 @@ export function TabBar() {
             <Link
               key={tab.href}
               href={tab.href}
-              className={`flex flex-col items-center gap-1 text-[10px] ${
+              className={`flex flex-col items-center gap-1 text-[10px] transition duration-200 active:scale-[0.96] ${
                 isActive ? 'font-medium text-gold' : 'text-faint'
               }`}
             >
