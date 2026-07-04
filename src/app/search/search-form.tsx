@@ -71,7 +71,7 @@ export function SearchForm() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-2.5 rounded-2xl border border-border bg-surface-strong px-4 py-3.5">
+      <div className="flex items-center gap-2.5 rounded-2xl border border-border bg-surface-strong px-4 py-3.5 transition-shadow focus-within:ring-2 focus-within:ring-gold/40">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8f8a80" strokeWidth="1.8">
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
@@ -100,7 +100,7 @@ export function SearchForm() {
               return (
                 <div
                   key={result.tmdbId}
-                  className="flex gap-3.5 border-b border-border-soft py-3 last:border-b-0"
+                  className="flex gap-3.5 border-b border-border-soft py-3 transition-colors last:border-b-0 hover:bg-white/[0.02]"
                 >
                   <div className="poster-fallback relative h-[93px] w-[62px] shrink-0 overflow-hidden rounded-[11px]">
                     {posterUrl ? (
@@ -123,7 +123,7 @@ export function SearchForm() {
                     {alreadyAdded ? (
                       <Link
                         href={`/show/${result.tmdbId}`}
-                        className="self-start rounded-full border border-border px-4 py-1.5 text-[13px] text-secondary"
+                        className="self-start rounded-full border border-border px-4 py-1.5 text-[13px] text-secondary transition active:scale-[0.96] hover:border-gold/40"
                       >
                         In library ✓
                       </Link>
@@ -132,7 +132,7 @@ export function SearchForm() {
                         type="button"
                         disabled={isPending && addingId === result.tmdbId}
                         onClick={() => handleAdd(result.tmdbId)}
-                        className="self-start rounded-full bg-gold px-4 py-1.5 text-[13px] font-semibold text-ink disabled:opacity-50"
+                        className="self-start rounded-full bg-gold px-4 py-1.5 text-[13px] font-semibold text-ink transition active:scale-[0.96] hover:brightness-110 disabled:opacity-50"
                       >
                         {isPending && addingId === result.tmdbId ? 'Adding…' : '＋ Add'}
                       </button>
