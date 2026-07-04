@@ -24,7 +24,7 @@ export function ContinueWatchingHero({
   }
 
   return (
-    <div className="relative aspect-[16/11] overflow-hidden rounded-[22px]">
+    <div className="relative aspect-[16/11] overflow-hidden rounded-[22px] transition-transform duration-200 hover:scale-[1.015] active:scale-[0.98]">
       <div className="poster-fallback absolute inset-0" />
       {backdropUrl ? (
         <Image
@@ -53,7 +53,7 @@ export function ContinueWatchingHero({
         <div className="mt-3.5 flex gap-2.5">
           <Link
             href={`/show/${show.tmdb_id}`}
-            className="flex-1 rounded-xl bg-gold py-2.5 text-center text-sm font-semibold text-ink"
+            className="flex-1 rounded-xl bg-gold py-2.5 text-center text-sm font-semibold text-ink transition active:scale-[0.96] hover:brightness-110"
           >
             ▶ Resume
           </Link>
@@ -62,7 +62,7 @@ export function ContinueWatchingHero({
             onClick={handleMarkWatched}
             disabled={isPending}
             aria-label="Mark episode watched"
-            className="flex w-11 items-center justify-center rounded-xl border border-border bg-surface-strong text-base disabled:opacity-50"
+            className="flex w-11 items-center justify-center rounded-xl border border-border bg-surface-strong text-base transition active:scale-[0.96] hover:border-gold/40 disabled:opacity-50"
           >
             ✓
           </button>
@@ -82,7 +82,10 @@ export function ContinueWatchingThumb({
   const thumbUrl = tmdbImageUrl(show.backdrop_path ?? show.poster_path, 'w342')
 
   return (
-    <Link href={`/show/${show.tmdb_id}`} className="block">
+    <Link
+      href={`/show/${show.tmdb_id}`}
+      className="block transition-transform duration-200 hover:scale-[1.015] active:scale-[0.98]"
+    >
       <div className="poster-fallback relative aspect-[16/10] overflow-hidden rounded-xl">
         {thumbUrl ? (
           <Image

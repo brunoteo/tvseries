@@ -43,7 +43,7 @@ export default async function LoginPage({
               type="email"
               required
               autoComplete="email"
-              className="w-full rounded-2xl border border-border bg-surface-strong px-4 py-4 text-sm text-primary outline-none focus:border-gold/60"
+              className="w-full rounded-2xl border border-border bg-surface-strong px-4 py-4 text-sm text-primary outline-none transition-colors focus:border-gold/60"
             />
           </label>
 
@@ -56,13 +56,13 @@ export default async function LoginPage({
               type="password"
               required
               autoComplete="current-password"
-              className="w-full rounded-2xl border border-border bg-surface-strong px-4 py-4 text-sm text-primary outline-none focus:border-gold/60"
+              className="w-full rounded-2xl border border-border bg-surface-strong px-4 py-4 text-sm text-primary outline-none transition-colors focus:border-gold/60"
             />
           </label>
 
           <button
             type="submit"
-            className="mt-1 rounded-2xl bg-gold px-4 py-4 text-sm font-semibold text-ink"
+            className="mt-1 rounded-2xl bg-gold px-4 py-4 text-sm font-semibold text-ink transition active:scale-[0.96] hover:brightness-110"
           >
             Sign in
           </button>

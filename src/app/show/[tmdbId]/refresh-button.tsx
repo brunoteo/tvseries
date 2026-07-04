@@ -24,7 +24,7 @@ export function RefreshButton({
       onClick={handleClick}
       disabled={isPending}
       aria-label={isPending ? 'Refreshing from TMDB' : 'Refresh from TMDB'}
-      className="flex w-[50px] items-center justify-center rounded-[13px] border border-border bg-surface-strong disabled:opacity-50"
+      className="flex w-[50px] items-center justify-center rounded-[13px] border border-border bg-surface-strong transition active:scale-[0.96] hover:bg-white/[0.03] disabled:opacity-50"
     >
       <svg
         width="18"

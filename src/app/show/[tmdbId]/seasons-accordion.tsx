@@ -95,7 +95,7 @@ export function SeasonsAccordion({
 
         return (
           <div key={seasonNumber} className="overflow-hidden rounded-2xl border border-border-soft bg-surface">
-            <div className="flex items-center justify-between gap-4 p-4">
+            <div className="flex items-center justify-between gap-4 p-4 transition-colors hover:bg-white/[0.02]">
               <button
                 type="button"
                 onClick={() => toggleExpanded(seasonNumber)}
@@ -105,12 +105,18 @@ export function SeasonsAccordion({
                 <span className="font-normal text-muted">
                   {watchedCount}/{seasonEpisodes.length}
                 </span>
-                <span className="ml-2 inline-block text-xs text-muted">{isExpanded ? '▾' : '▸'}</span>
+                <span
+                  className={`ml-2 inline-block text-xs text-muted transition-transform duration-150 ${
+                    isExpanded ? 'rotate-90' : ''
+                  }`}
+                >
+                  ▸
+                </span>
               </button>
               <button
                 type="button"
                 onClick={() => handleSeasonToggle(seasonNumber, seasonEpisodes, !allWatched)}
-                className="shrink-0 rounded-full border px-2.5 py-1 text-[11px]"
+                className="shrink-0 rounded-full border px-2.5 py-1 text-[11px] transition active:scale-[0.96] hover:bg-[rgba(231,183,104,.08)]"
                 style={{ borderColor: 'rgba(231,183,104,.35)', color: '#e7b768' }}
               >
                 {allWatched ? 'Mark unwatched' : 'Mark all'}
@@ -123,7 +129,7 @@ export function SeasonsAccordion({
                   const watched = watchedIds.has(episode.id)
                   return (
                     <li key={episode.id}>
-                      <label className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-white/[0.02]">
+                      <label className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-white/[0.02] focus-within:ring-2 focus-within:ring-gold/40">
                         <input
                           type="checkbox"
                           checked={watched}
@@ -131,7 +137,7 @@ export function SeasonsAccordion({
                           className="sr-only"
                         />
                         <span
-                          className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.6px]"
+                          className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.6px] transition-all duration-150"
                           style={
                             watched
                               ? { background: '#e7b768', borderColor: '#e7b768' }

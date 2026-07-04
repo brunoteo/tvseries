@@ -37,12 +37,7 @@ export function StatusSelect({
         value={status}
         onChange={handleChange}
         disabled={isPending}
-        className="w-full appearance-none rounded-[13px] border px-4 py-3 text-center text-sm font-semibold outline-none disabled:opacity-50"
-        style={{
-          background: 'rgba(231,183,104,.14)',
-          borderColor: 'rgba(231,183,104,.35)',
-          color: '#e7b768',
-        }}
+        className="w-full appearance-none rounded-[13px] border border-[rgba(231,183,104,.35)] bg-[rgba(231,183,104,.14)] px-4 py-3 text-center text-sm font-semibold text-[#e7b768] outline-none transition-colors duration-150 hover:bg-[rgba(231,183,104,.2)] disabled:opacity-50"
       >
         {STATUS_OPTIONS.map((option) => (
           <option key={option.value} value={option.value} className="bg-[#191610] text-primary">

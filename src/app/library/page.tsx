@@ -57,7 +57,7 @@ export default async function LibraryPage({
           <Link
             key={filter.value}
             href={filter.value === 'all' ? '/library' : `/library?status=${filter.value}`}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm whitespace-nowrap ${
+            className={`shrink-0 rounded-full px-4 py-2 text-sm whitespace-nowrap transition active:scale-[0.96] ${
               activeFilter === filter.value
                 ? 'bg-gold font-semibold text-ink'
                 : 'border border-border bg-surface-strong text-secondary'
@@ -80,7 +80,11 @@ export default async function LibraryPage({
                 : 0
 
             return (
-              <Link key={show.id} href={`/show/${show.tmdb_id}`}>
+              <Link
+                key={show.id}
+                href={`/show/${show.tmdb_id}`}
+                className="block transition-transform duration-200 hover:scale-[1.015] active:scale-[0.98]"
+              >
                 <div className="poster-fallback relative aspect-[2/3] overflow-hidden rounded-2xl">
                   {posterUrl ? (
                     <Image
