@@ -4,6 +4,7 @@ import { listShows } from '@/lib/library/list-shows'
 import type { WatchStatus } from '@/lib/library/types'
 import { createClient } from '@/lib/supabase/server'
 import { tmdbImageUrl } from '@/lib/tmdb/image'
+import { RemoveCardButton } from './remove-card-button'
 
 const FILTERS: { value: WatchStatus | 'all'; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -104,6 +105,7 @@ export default async function LibraryPage({
                   <div className="absolute inset-x-0 bottom-0 h-1 bg-white/15">
                     <div className="h-full bg-gold" style={{ width: `${progressPercent}%` }} />
                   </div>
+                  <RemoveCardButton showId={show.id} name={show.name} />
                 </div>
                 <p className="mt-2 font-serif text-base text-primary">{show.name}</p>
                 <p className="text-[11px] text-muted">
