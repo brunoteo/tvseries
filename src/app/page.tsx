@@ -25,6 +25,7 @@ export default async function Home() {
   ])
 
   const [hero, ...rest] = continueWatching
+  const visibleRest = rest.slice(0, 4)
 
   return (
     <main className="flex flex-col gap-8 px-6 pt-4">
@@ -50,9 +51,9 @@ export default async function Home() {
         {hero ? (
           <div className="flex flex-col gap-3">
             <ContinueWatchingHero show={hero.show} nextEpisode={hero.nextEpisode} />
-            {rest.length > 0 ? (
+            {visibleRest.length > 0 ? (
               <div className="grid grid-cols-2 gap-3">
-                {rest.map(({ show, nextEpisode }) => (
+                {visibleRest.map(({ show, nextEpisode }) => (
                   <ContinueWatchingThumb
                     key={show.id}
                     show={show}
