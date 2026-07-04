@@ -120,4 +120,48 @@ describe('refreshShow', () => {
       refreshShow(ownerB.supabase, added.id, originalShow),
     ).rejects.toThrow()
   })
+
+  it('drops a completed show back to plan_to_watch when refresh reveals new unwatched episodes', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const added = await addShow(testUser.supabase, {
+      ...originalShow,
+      tmdbId: 602,
+      status: 'Ended',
+    })
+    const { data: episodesBefore } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', added.id)
+    await toggleEpisodeWatched(testUser.supabase, episodesBefore![0].id, true)
+
+    const { data: completedShow } = await testUser.supabase
+      .from('shows')
+      .select('watch_status')
+      .eq('id', added.id)
+      .single()
+    expect(completedShow?.watch_status).toBe('completed')
+
+    const refreshed = await refreshShow(testUser.supabase, added.id, {
+      ...originalShow,
+      tmdbId: 602,
+      status: 'Returning Series',
+      episodes: [
+        ...originalShow.episodes,
+        {
+          tmdbEpisodeId: 2,
+          seasonNumber: 1,
+          episodeNumber: 2,
+          name: 'S1E2',
+          overview: null,
+          airDate: '2020-01-08',
+          stillPath: null,
+          runtime: 30,
+        },
+      ],
+    })
+
+    expect(refreshed.watch_status).toBe('plan_to_watch')
+  })
 })

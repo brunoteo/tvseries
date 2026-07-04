@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/database.types'
+import { reconcileWatchStatusAfterRefresh } from './reconcile-watch-status'
 import type { NewShowInput, Show } from './types'
 
 export async function refreshShow(
@@ -32,6 +33,8 @@ export async function refreshShow(
   if (rpcError) {
     throw new Error(`Failed to refresh show: ${rpcError.message}`)
   }
+
+  await reconcileWatchStatusAfterRefresh(supabase, showId)
 
   const { data: show, error: fetchError } = await supabase
     .from('shows')
