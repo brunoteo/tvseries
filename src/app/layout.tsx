@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Geist, Instrument_Serif } from 'next/font/google'
 import './globals.css'
 import { TabBar } from './tab-bar'
@@ -18,6 +18,10 @@ const instrumentSerif = Instrument_Serif({
 export const metadata: Metadata = {
   title: 'TV Series Tracker',
   description: 'Track what you watch.',
+}
+
+export const viewport: Viewport = {
+  themeColor: '#191610',
 }
 
 export default function RootLayout({

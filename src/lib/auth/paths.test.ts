@@ -21,4 +21,13 @@ describe('isPublicPath', () => {
     expect(isPublicPath('/loginsomething')).toBe(false)
     expect(isPublicPath('/authorize')).toBe(false)
   })
+
+  it('treats the manifest.webmanifest endpoint as public', () => {
+    expect(isPublicPath('/manifest.webmanifest')).toBe(true)
+  })
+
+  it('does not treat manifest lookalikes as public', () => {
+    expect(isPublicPath('/manifest.webmanifest.evil')).toBe(false)
+    expect(isPublicPath('/manifest.webmanifest/extra')).toBe(false)
+  })
 })
