@@ -58,7 +58,7 @@ export default async function ShowDetailPage({
         <Link
           href="/"
           aria-label="Back to dashboard"
-          className="absolute top-5 left-5 flex h-[38px] w-[38px] items-center justify-center rounded-full border border-border backdrop-blur-md"
+          className="absolute top-5 left-5 flex h-[38px] w-[38px] items-center justify-center rounded-full border border-border backdrop-blur-md transition active:scale-[0.96] hover:brightness-125"
           style={{ background: 'rgba(25,22,16,.6)' }}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f4f1ea" strokeWidth="2">
