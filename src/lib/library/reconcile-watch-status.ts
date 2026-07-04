@@ -1,5 +1,9 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@/lib/supabase/database.types'
 import type { Progress } from './progress'
+import { getProgress } from './progress'
 import type { WatchStatus } from './types'
+import { setWatchStatus } from './watch-status'
 
 const TERMINAL_TMDB_STATUSES = new Set(['Ended', 'Canceled'])
 
@@ -38,4 +42,45 @@ export function reconcileAfterRefresh(
   }
   if (current === 'completed') return 'plan_to_watch'
   return null
+}
+
+async function loadShowState(
+  supabase: SupabaseClient<Database>,
+  showId: string,
+): Promise<{ watchStatus: WatchStatus; tmdbStatus: string | null }> {
+  const { data, error } = await supabase
+    .from('shows')
+    .select('watch_status, status')
+    .eq('id', showId)
+    .single()
+
+  if (error || !data) {
+    throw new Error(`Failed to load show for reconciliation: ${error?.message}`)
+  }
+
+  return { watchStatus: data.watch_status, tmdbStatus: data.status }
+}
+
+export async function reconcileWatchStatusAfterWatchChange(
+  supabase: SupabaseClient<Database>,
+  showId: string,
+): Promise<void> {
+  const { watchStatus, tmdbStatus } = await loadShowState(supabase, showId)
+  const progress = await getProgress(supabase, showId)
+  const next = reconcileAfterWatchChange(watchStatus, tmdbStatus, progress)
+  if (next) {
+    await setWatchStatus(supabase, showId, next)
+  }
+}
+
+export async function reconcileWatchStatusAfterRefresh(
+  supabase: SupabaseClient<Database>,
+  showId: string,
+): Promise<void> {
+  const { watchStatus, tmdbStatus } = await loadShowState(supabase, showId)
+  const progress = await getProgress(supabase, showId)
+  const next = reconcileAfterRefresh(watchStatus, tmdbStatus, progress)
+  if (next) {
+    await setWatchStatus(supabase, showId, next)
+  }
 }

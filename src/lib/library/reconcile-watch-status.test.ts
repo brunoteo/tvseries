@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import {
   reconcileAfterWatchChange,
   reconcileAfterRefresh,
@@ -134,5 +134,134 @@ describe('reconcileAfterRefresh', () => {
     expect(
       reconcileAfterRefresh('completed', 'Ended', { watched: 10, total: 10 }),
     ).toBeNull()
+  })
+})
+
+import { createTestUserClient } from './test-helpers'
+import { addShow } from './add-show'
+import { toggleEpisodeWatched } from './watched-episodes'
+import {
+  reconcileWatchStatusAfterWatchChange,
+  reconcileWatchStatusAfterRefresh,
+} from './reconcile-watch-status'
+import type { NewShowInput } from './types'
+
+const oneEpisodeEndedShow: NewShowInput = {
+  tmdbId: 900,
+  name: 'Wrapper Show',
+  overview: null,
+  posterPath: null,
+  backdropPath: null,
+  status: 'Ended',
+  firstAirDate: '2020-01-01',
+  genres: [],
+  episodes: [
+    {
+      tmdbEpisodeId: 1,
+      seasonNumber: 1,
+      episodeNumber: 1,
+      name: 'S1E1',
+      overview: null,
+      airDate: '2020-01-01',
+      stillPath: null,
+      runtime: 30,
+    },
+  ],
+}
+
+describe('reconcileWatchStatusAfterWatchChange (wrapper)', () => {
+  let cleanup: (() => Promise<void>) | undefined
+
+  afterEach(async () => {
+    await cleanup?.()
+    cleanup = undefined
+  })
+
+  it('flips watch_status to completed once the only episode is watched on an Ended show', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, oneEpisodeEndedShow)
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', show.id)
+
+    await toggleEpisodeWatched(testUser.supabase, episodes![0].id, true)
+    await reconcileWatchStatusAfterWatchChange(testUser.supabase, show.id)
+
+    const { data: updated } = await testUser.supabase
+      .from('shows')
+      .select('watch_status')
+      .eq('id', show.id)
+      .single()
+    expect(updated?.watch_status).toBe('completed')
+  })
+
+  it('does nothing when no rule applies', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, {
+      ...oneEpisodeEndedShow,
+      tmdbId: 901,
+    })
+
+    await reconcileWatchStatusAfterWatchChange(testUser.supabase, show.id)
+
+    const { data: unchanged } = await testUser.supabase
+      .from('shows')
+      .select('watch_status')
+      .eq('id', show.id)
+      .single()
+    expect(unchanged?.watch_status).toBe('plan_to_watch')
+  })
+})
+
+describe('reconcileWatchStatusAfterRefresh (wrapper)', () => {
+  let cleanup: (() => Promise<void>) | undefined
+
+  afterEach(async () => {
+    await cleanup?.()
+    cleanup = undefined
+  })
+
+  it('drops a completed show back to plan_to_watch when it is no longer all-watched', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, {
+      ...oneEpisodeEndedShow,
+      tmdbId: 902,
+    })
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', show.id)
+    await toggleEpisodeWatched(testUser.supabase, episodes![0].id, true)
+    await reconcileWatchStatusAfterWatchChange(testUser.supabase, show.id)
+
+    await testUser.supabase
+      .from('episodes')
+      .insert({
+        show_id: show.id,
+        tmdb_episode_id: 2,
+        season_number: 1,
+        episode_number: 2,
+        name: 'S1E2',
+        overview: null,
+        air_date: '2020-01-08',
+        still_path: null,
+        runtime: 30,
+      })
+
+    await reconcileWatchStatusAfterRefresh(testUser.supabase, show.id)
+
+    const { data: updated } = await testUser.supabase
+      .from('shows')
+      .select('watch_status')
+      .eq('id', show.id)
+      .single()
+    expect(updated?.watch_status).toBe('plan_to_watch')
   })
 })
