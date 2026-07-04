@@ -13,6 +13,22 @@ function getGreeting(date: Date): string {
   return 'Good evening'
 }
 
+function getStatLine(inProgressCount: number, newEpisodesCount: number): string {
+  const showsWord = inProgressCount === 1 ? 'show' : 'shows'
+  const episodesWord = newEpisodesCount === 1 ? 'episode' : 'episodes'
+
+  if (inProgressCount > 0 && newEpisodesCount > 0) {
+    return `${inProgressCount} in progress · ${newEpisodesCount} new ${episodesWord}`
+  }
+  if (inProgressCount > 0) {
+    return `${inProgressCount} ${showsWord} in progress`
+  }
+  if (newEpisodesCount > 0) {
+    return `${newEpisodesCount} new ${episodesWord} aired`
+  }
+  return 'All caught up'
+}
+
 export default async function Home() {
   const supabase = await createClient()
   const {
@@ -26,17 +42,21 @@ export default async function Home() {
 
   const [hero, ...rest] = continueWatching
   const visibleRest = rest.slice(0, 4)
+  const statLine = getStatLine(continueWatching.length, recentlyAired.length)
 
   return (
     <main className="flex flex-col gap-8 px-6 pt-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted">{getGreeting(new Date())}</p>
+        <div>
+          <p className="text-sm text-muted">{getGreeting(new Date())}</p>
+          <p className="mt-0.5 text-xs text-faint">{statLine}</p>
+        </div>
         <form action={signOut}>
           <button
             type="submit"
             aria-label="Sign out"
             title="Sign out"
-            className="flex h-10 w-10 items-center justify-center rounded-full font-serif text-base text-ink"
+            className="flex h-10 w-10 items-center justify-center rounded-full font-serif text-base text-ink transition active:scale-[0.96]"
             style={{ background: 'linear-gradient(135deg, #e7b768, #8a6a2e)' }}
           >
             {(user?.email?.[0] ?? '?').toUpperCase()}
