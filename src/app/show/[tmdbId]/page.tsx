@@ -7,6 +7,7 @@ import { getWatchedEpisodeIds } from '@/lib/library/watched-episodes'
 import { createClient } from '@/lib/supabase/server'
 import { tmdbImageUrl } from '@/lib/tmdb/image'
 import { RefreshButton } from './refresh-button'
+import { RemoveButton } from './remove-button'
 import { SeasonsAccordion } from './seasons-accordion'
 import { StatusSelect } from './status-select'
 
@@ -89,6 +90,7 @@ export default async function ShowDetailPage({
         <div className="flex gap-2.5">
           <StatusSelect showId={show.id} tmdbId={tmdbIdNumber} initialStatus={show.watch_status} />
           <RefreshButton showId={show.id} tmdbId={tmdbIdNumber} />
+          <RemoveButton showId={show.id} name={show.name} />
         </div>
 
         <div>

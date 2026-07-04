@@ -1,7 +1,9 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { refreshShow } from '@/lib/library/refresh-show'
+import { removeShow } from '@/lib/library/remove-show'
 import type { WatchStatus } from '@/lib/library/types'
 import { setWatchStatus } from '@/lib/library/watch-status'
 import {
@@ -57,4 +59,11 @@ export async function refreshShowFromTmdb(
   await refreshShow(supabase, showId, input)
 
   revalidatePath(`/show/${tmdbId}`)
+}
+
+export async function removeShowFromLibrary(showId: string): Promise<void> {
+  const supabase = await createClient()
+  await removeShow(supabase, showId)
+  revalidatePath('/library')
+  redirect('/library')
 }
