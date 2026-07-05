@@ -88,6 +88,15 @@ describe('reconcileAfterWatchChange', () => {
       }),
     ).toBeNull()
   })
+
+  it('leaves completed alone when still all-watched but show is no longer terminal', () => {
+    expect(
+      reconcileAfterWatchChange('completed', 'Returning Series', {
+        watched: 10,
+        total: 10,
+      }),
+    ).toBeNull()
+  })
 })
 
 describe('reconcileAfterRefresh', () => {
@@ -133,6 +142,15 @@ describe('reconcileAfterRefresh', () => {
   it('leaves completed alone when still all-watched', () => {
     expect(
       reconcileAfterRefresh('completed', 'Ended', { watched: 10, total: 10 }),
+    ).toBeNull()
+  })
+
+  it('leaves completed alone when still all-watched but show is no longer terminal', () => {
+    expect(
+      reconcileAfterRefresh('completed', 'Returning Series', {
+        watched: 10,
+        total: 10,
+      }),
     ).toBeNull()
   })
 })

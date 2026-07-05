@@ -25,7 +25,7 @@ export function reconcileAfterWatchChange(
   if (isAllWatched(progress) && isTerminal(tmdbStatus)) {
     return current === 'completed' ? null : 'completed'
   }
-  if (current === 'completed') return 'watching'
+  if (current === 'completed' && !isAllWatched(progress)) return 'watching'
   if (current === 'plan_to_watch' && progress.watched > 0) return 'watching'
   return null
 }
@@ -40,7 +40,7 @@ export function reconcileAfterRefresh(
   if (isAllWatched(progress) && isTerminal(tmdbStatus)) {
     return current === 'completed' ? null : 'completed'
   }
-  if (current === 'completed') return 'plan_to_watch'
+  if (current === 'completed' && !isAllWatched(progress)) return 'plan_to_watch'
   return null
 }
 
