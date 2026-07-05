@@ -1,11 +1,22 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/database.types'
+import { reconcileWatchStatusAfterWatchChange } from './reconcile-watch-status'
 
 export async function toggleEpisodeWatched(
   supabase: SupabaseClient<Database>,
   episodeId: string,
   watched: boolean,
 ): Promise<void> {
+  const { data: episode, error: episodeError } = await supabase
+    .from('episodes')
+    .select('show_id')
+    .eq('id', episodeId)
+    .single()
+
+  if (episodeError || !episode) {
+    throw new Error(`Failed to load episode: ${episodeError?.message}`)
+  }
+
   if (watched) {
     const { error } = await supabase.from('watched_episodes').upsert(
       { episode_id: episodeId },
@@ -14,17 +25,18 @@ export async function toggleEpisodeWatched(
     if (error) {
       throw new Error(`Failed to mark episode watched: ${error.message}`)
     }
-    return
+  } else {
+    const { error } = await supabase
+      .from('watched_episodes')
+      .delete()
+      .eq('episode_id', episodeId)
+
+    if (error) {
+      throw new Error(`Failed to mark episode unwatched: ${error.message}`)
+    }
   }
 
-  const { error } = await supabase
-    .from('watched_episodes')
-    .delete()
-    .eq('episode_id', episodeId)
-
-  if (error) {
-    throw new Error(`Failed to mark episode unwatched: ${error.message}`)
-  }
+  await reconcileWatchStatusAfterWatchChange(supabase, episode.show_id)
 }
 
 export async function markSeasonWatched(
@@ -54,17 +66,18 @@ export async function markSeasonWatched(
     if (error) {
       throw new Error(`Failed to mark season watched: ${error.message}`)
     }
-    return
+  } else {
+    const { error } = await supabase
+      .from('watched_episodes')
+      .delete()
+      .in('episode_id', episodeIds)
+
+    if (error) {
+      throw new Error(`Failed to mark season unwatched: ${error.message}`)
+    }
   }
 
-  const { error } = await supabase
-    .from('watched_episodes')
-    .delete()
-    .in('episode_id', episodeIds)
-
-  if (error) {
-    throw new Error(`Failed to mark season unwatched: ${error.message}`)
-  }
+  await reconcileWatchStatusAfterWatchChange(supabase, showId)
 }
 
 export async function getLastWatchedAt(

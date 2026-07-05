@@ -251,3 +251,172 @@ describe('getWatchedEpisodeIds', () => {
     expect(watchedIds.size).toBe(0)
   })
 })
+
+const twoEpisodeEndedShow: NewShowInput = {
+  tmdbId: 950,
+  name: 'Toggle Show',
+  overview: null,
+  posterPath: null,
+  backdropPath: null,
+  status: 'Ended',
+  firstAirDate: '2020-01-01',
+  genres: [],
+  episodes: [
+    {
+      tmdbEpisodeId: 1,
+      seasonNumber: 1,
+      episodeNumber: 1,
+      name: 'S1E1',
+      overview: null,
+      airDate: '2020-01-01',
+      stillPath: null,
+      runtime: 30,
+    },
+    {
+      tmdbEpisodeId: 2,
+      seasonNumber: 1,
+      episodeNumber: 2,
+      name: 'S1E2',
+      overview: null,
+      airDate: '2020-01-08',
+      stillPath: null,
+      runtime: 30,
+    },
+  ],
+}
+
+describe('toggleEpisodeWatched (watch_status side effect)', () => {
+  let cleanup: (() => Promise<void>) | undefined
+
+  afterEach(async () => {
+    await cleanup?.()
+    cleanup = undefined
+  })
+
+  it('moves plan_to_watch to watching on the first watched episode', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, twoEpisodeEndedShow)
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', show.id)
+      .order('episode_number', { ascending: true })
+
+    await toggleEpisodeWatched(testUser.supabase, episodes![0].id, true)
+
+    const { data: updated } = await testUser.supabase
+      .from('shows')
+      .select('watch_status')
+      .eq('id', show.id)
+      .single()
+    expect(updated?.watch_status).toBe('watching')
+  })
+
+  it('moves to completed once every episode is watched on an Ended show', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, {
+      ...twoEpisodeEndedShow,
+      tmdbId: 951,
+    })
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', show.id)
+      .order('episode_number', { ascending: true })
+
+    await toggleEpisodeWatched(testUser.supabase, episodes![0].id, true)
+    await toggleEpisodeWatched(testUser.supabase, episodes![1].id, true)
+
+    const { data: updated } = await testUser.supabase
+      .from('shows')
+      .select('watch_status')
+      .eq('id', show.id)
+      .single()
+    expect(updated?.watch_status).toBe('completed')
+  })
+
+  it('reverts completed to watching when an episode is un-watched', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, {
+      ...twoEpisodeEndedShow,
+      tmdbId: 952,
+    })
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', show.id)
+      .order('episode_number', { ascending: true })
+
+    await toggleEpisodeWatched(testUser.supabase, episodes![0].id, true)
+    await toggleEpisodeWatched(testUser.supabase, episodes![1].id, true)
+    await toggleEpisodeWatched(testUser.supabase, episodes![1].id, false)
+
+    const { data: updated } = await testUser.supabase
+      .from('shows')
+      .select('watch_status')
+      .eq('id', show.id)
+      .single()
+    expect(updated?.watch_status).toBe('watching')
+  })
+
+  it('never auto-touches a dropped show', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, {
+      ...twoEpisodeEndedShow,
+      tmdbId: 953,
+    })
+    await testUser.supabase
+      .from('shows')
+      .update({ watch_status: 'dropped' })
+      .eq('id', show.id)
+
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', show.id)
+    await toggleEpisodeWatched(testUser.supabase, episodes![0].id, true)
+
+    const { data: updated } = await testUser.supabase
+      .from('shows')
+      .select('watch_status')
+      .eq('id', show.id)
+      .single()
+    expect(updated?.watch_status).toBe('dropped')
+  })
+})
+
+describe('markSeasonWatched (watch_status side effect)', () => {
+  let cleanup: (() => Promise<void>) | undefined
+
+  afterEach(async () => {
+    await cleanup?.()
+    cleanup = undefined
+  })
+
+  it('moves to completed when marking the whole (only) season watched on an Ended show', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, {
+      ...twoEpisodeEndedShow,
+      tmdbId: 954,
+    })
+
+    await markSeasonWatched(testUser.supabase, show.id, 1, true)
+
+    const { data: updated } = await testUser.supabase
+      .from('shows')
+      .select('watch_status')
+      .eq('id', show.id)
+      .single()
+    expect(updated?.watch_status).toBe('completed')
+  })
+})
