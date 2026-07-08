@@ -4,7 +4,7 @@ import { getRecentlyAired } from '@/lib/library/recently-aired'
 import { createClient } from '@/lib/supabase/server'
 import { tmdbImageUrl } from '@/lib/tmdb/image'
 import { ContinueWatchingHero, ContinueWatchingThumb } from './continue-watching-card'
-import { signOut } from './login/actions'
+import { AvatarMenu } from './avatar-menu'
 
 function getGreeting(date: Date): string {
   const hour = date.getHours()
@@ -51,17 +51,7 @@ export default async function Home() {
           <p className="text-sm text-muted">{getGreeting(new Date())}</p>
           <p className="mt-0.5 text-xs text-faint">{statLine}</p>
         </div>
-        <form action={signOut}>
-          <button
-            type="submit"
-            aria-label="Sign out"
-            title="Sign out"
-            className="flex h-10 w-10 items-center justify-center rounded-full font-serif text-base text-ink transition active:scale-[0.96]"
-            style={{ background: 'linear-gradient(135deg, #e7b768, #8a6a2e)' }}
-          >
-            {(user?.email?.[0] ?? '?').toUpperCase()}
-          </button>
-        </form>
+        <AvatarMenu userEmail={user?.email ?? null} />
       </div>
 
       <section className="flex flex-col gap-3">

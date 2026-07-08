@@ -7,6 +7,12 @@ export type Episode = Database['public']['Tables']['episodes']['Row']
 export type WatchedEpisode =
   Database['public']['Tables']['watched_episodes']['Row']
 
+export interface ShowRefreshRef {
+  id: string
+  tmdbId: number
+  name: string
+}
+
 export interface NewEpisodeInput {
   tmdbEpisodeId: number
   seasonNumber: number

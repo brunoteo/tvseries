@@ -62,7 +62,7 @@ export function ContinueWatchingHero({
             onClick={handleMarkWatched}
             disabled={isPending}
             aria-label="Mark episode watched"
-            className="flex w-11 items-center justify-center rounded-xl border border-border bg-surface-strong text-base transition active:scale-[0.96] hover:border-gold/40 disabled:opacity-50"
+            className="flex w-11 items-center justify-center rounded-xl border border-border bg-overlay text-base text-primary transition active:scale-[0.96] hover:border-gold/40 disabled:opacity-50"
           >
             ✓
           </button>
