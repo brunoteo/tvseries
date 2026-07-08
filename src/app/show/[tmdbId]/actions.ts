@@ -7,6 +7,7 @@ import { removeShow } from '@/lib/library/remove-show'
 import type { WatchStatus } from '@/lib/library/types'
 import { setWatchStatus } from '@/lib/library/watch-status'
 import {
+  markEpisodesWatched,
   markSeasonWatched,
   toggleEpisodeWatched,
 } from '@/lib/library/watched-episodes'
@@ -42,6 +43,16 @@ export async function toggleSeasonWatched(
 ): Promise<void> {
   const supabase = await createClient()
   await markSeasonWatched(supabase, showId, seasonNumber, watched)
+  revalidatePath(`/show/${tmdbId}`)
+}
+
+export async function markEpisodesWatchedBulk(
+  tmdbId: number,
+  showId: string,
+  episodeIds: string[],
+): Promise<void> {
+  const supabase = await createClient()
+  await markEpisodesWatched(supabase, showId, episodeIds)
   revalidatePath(`/show/${tmdbId}`)
 }
 
