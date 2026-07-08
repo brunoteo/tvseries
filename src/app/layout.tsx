@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist, Instrument_Serif } from 'next/font/google'
 import './globals.css'
+import { RefreshAllBanner } from './refresh-all-banner'
+import { RefreshAllProvider } from './refresh-all-context'
 import { TabBar } from './tab-bar'
 
 const geist = Geist({
@@ -35,10 +37,13 @@ export default function RootLayout({
       className={`${geist.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-base font-sans text-primary">
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col pb-28">
-          {children}
-        </div>
-        <TabBar />
+        <RefreshAllProvider>
+          <div className="mx-auto flex w-full max-w-md flex-1 flex-col pb-28">
+            {children}
+          </div>
+          <TabBar />
+          <RefreshAllBanner />
+        </RefreshAllProvider>
       </body>
     </html>
   )
