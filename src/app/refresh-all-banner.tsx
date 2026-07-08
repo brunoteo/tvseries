@@ -19,7 +19,7 @@ export function RefreshAllBanner() {
 
   return (
     <div className="fixed inset-x-0 bottom-24 z-50 mx-auto w-full max-w-md px-6">
-      <div className="rounded-[13px] border border-border bg-surface-strong px-4 py-3 shadow-lg">
+      <div className="rounded-[13px] border border-border bg-overlay px-4 py-3 shadow-lg">
         {status === 'running' ? (
           <p className="text-sm text-primary">
             Refreshing {completed}/{total} shows…

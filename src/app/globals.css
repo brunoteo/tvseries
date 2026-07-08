@@ -4,6 +4,7 @@
   --color-base: #191610;
   --color-surface: rgba(255, 255, 255, 0.03);
   --color-surface-strong: rgba(255, 255, 255, 0.06);
+  --color-overlay: #27241e;
   --color-border: rgba(255, 255, 255, 0.1);
   --color-border-soft: rgba(255, 255, 255, 0.06);
   --color-gold: #e7b768;

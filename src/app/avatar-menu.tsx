@@ -40,7 +40,7 @@ export function AvatarMenu({ userEmail }: { userEmail: string | null }) {
       </button>
 
       {open ? (
-        <div className="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-[13px] border border-border bg-surface-strong shadow-lg">
+        <div className="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-[13px] border border-border bg-overlay shadow-lg">
           <button
             type="button"
             onClick={handleRefreshAll}
