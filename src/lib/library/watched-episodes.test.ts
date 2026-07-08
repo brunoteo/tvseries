@@ -4,6 +4,7 @@ import { addShow } from './add-show'
 import {
   toggleEpisodeWatched,
   markSeasonWatched,
+  markEpisodesWatched,
   getWatchedEpisodeIds,
 } from './watched-episodes'
 import type { NewShowInput } from './types'
@@ -411,6 +412,91 @@ describe('markSeasonWatched (watch_status side effect)', () => {
     })
 
     await markSeasonWatched(testUser.supabase, show.id, 1, true)
+
+    const { data: updated } = await testUser.supabase
+      .from('shows')
+      .select('watch_status')
+      .eq('id', show.id)
+      .single()
+    expect(updated?.watch_status).toBe('completed')
+  })
+})
+
+describe('markEpisodesWatched', () => {
+  let cleanups: Array<() => Promise<void>> = []
+
+  afterEach(async () => {
+    await Promise.all(cleanups.map((cleanup) => cleanup()))
+    cleanups = []
+  })
+
+  it('marks the given episode ids watched, leaving others untouched', async () => {
+    const testUser = await createTestUserClient()
+    cleanups.push(testUser.cleanup)
+
+    const show = await addShow(testUser.supabase, {
+      ...showWithTwoSeasons,
+      tmdbId: 960,
+    })
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('id, season_number, episode_number')
+      .eq('show_id', show.id)
+      .order('season_number', { ascending: true })
+      .order('episode_number', { ascending: true })
+
+    const [s1e1, s1e2] = episodes!
+
+    await markEpisodesWatched(testUser.supabase, show.id, [s1e1.id, s1e2.id])
+
+    const watchedIds = await getWatchedEpisodeIds(testUser.supabase, show.id)
+    expect(watchedIds.has(s1e1.id)).toBe(true)
+    expect(watchedIds.has(s1e2.id)).toBe(true)
+    expect(watchedIds.size).toBe(2)
+  })
+
+  it('is idempotent for episodes already watched', async () => {
+    const testUser = await createTestUserClient()
+    cleanups.push(testUser.cleanup)
+
+    const show = await addShow(testUser.supabase, {
+      ...showWithTwoSeasons,
+      tmdbId: 961,
+    })
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', show.id)
+    const episodeId = episodes![0].id
+
+    await markEpisodesWatched(testUser.supabase, show.id, [episodeId])
+    await markEpisodesWatched(testUser.supabase, show.id, [episodeId])
+
+    const { data } = await testUser.supabase
+      .from('watched_episodes')
+      .select('episode_id')
+      .eq('episode_id', episodeId)
+    expect(data).toHaveLength(1)
+  })
+
+  it('reconciles watch_status after a bulk mark, moving an Ended show to completed', async () => {
+    const testUser = await createTestUserClient()
+    cleanups.push(testUser.cleanup)
+
+    const show = await addShow(testUser.supabase, {
+      ...twoEpisodeEndedShow,
+      tmdbId: 962,
+    })
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', show.id)
+
+    await markEpisodesWatched(
+      testUser.supabase,
+      show.id,
+      episodes!.map((episode) => episode.id),
+    )
 
     const { data: updated } = await testUser.supabase
       .from('shows')
