@@ -7,7 +7,7 @@ import { useRefreshAll } from './refresh-all-context'
 export function AvatarMenu({ userEmail }: { userEmail: string | null }) {
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
-  const { startRefreshAll } = useRefreshAll()
+  const { startRefreshAll, status } = useRefreshAll()
 
   useEffect(() => {
     if (!open) return
@@ -21,6 +21,7 @@ export function AvatarMenu({ userEmail }: { userEmail: string | null }) {
   }, [open])
 
   function handleRefreshAll() {
+    if (status === 'running') return
     setOpen(false)
     startRefreshAll()
   }
@@ -43,9 +44,10 @@ export function AvatarMenu({ userEmail }: { userEmail: string | null }) {
           <button
             type="button"
             onClick={handleRefreshAll}
-            className="block w-full px-4 py-3 text-left text-sm text-primary hover:bg-white/[0.03]"
+            disabled={status === 'running'}
+            className="block w-full px-4 py-3 text-left text-sm text-primary hover:bg-white/[0.03] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Refresh all shows
+            {status === 'running' ? 'Refreshing shows…' : 'Refresh all shows'}
           </button>
           <form action={signOut}>
             <button

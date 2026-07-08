@@ -4,6 +4,8 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -48,7 +50,17 @@ function errorMessage(error: unknown): string {
 export function RefreshAllProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<RefreshAllState>(initialState)
 
+  // Tracks the current status outside of React's render cycle so
+  // startRefreshAll can guard against re-entrancy without depending on
+  // `state` (which would break its stable useCallback identity).
+  const statusRef = useRef(state.status)
+  useEffect(() => {
+    statusRef.current = state.status
+  }, [state.status])
+
   const startRefreshAll = useCallback(() => {
+    if (statusRef.current === 'running') return
+    statusRef.current = 'running'
     setState({ status: 'running', total: 0, completed: 0, errors: [] })
 
     void (async () => {
@@ -86,6 +98,7 @@ export function RefreshAllProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const dismiss = useCallback(() => {
+    statusRef.current = initialState.status
     setState(initialState)
   }, [])
 
