@@ -132,8 +132,8 @@ export default async function StatsPage() {
               const heightPercent =
                 count === 0 ? 2 : Math.max(4, (count / maxMonthlyCount) * 100)
               return (
-                <div key={month} className="flex flex-1 flex-col items-center gap-1.5">
-                  <div className="flex h-full w-full items-end">
+                <div key={month} className="flex h-full flex-1 flex-col items-center gap-1.5">
+                  <div className="flex w-full flex-1 items-end">
                     <div
                       className={`w-full rounded-t-sm ${count === 0 ? 'bg-gold/25' : 'bg-gold'}`}
                       style={{ height: `${heightPercent}%` }}
