@@ -52,14 +52,14 @@ describe('findPriorUnwatched', () => {
     expect(result.map((ep) => ep.id)).toEqual(['e1', 'e2'])
   })
 
-  it('sorts specials (season 0) before season 1, matching groupBySeason order', () => {
+  it('excludes specials (season 0) from prior-unwatched results', () => {
     const special = episode({ id: 'sp1', season_number: 0, episode_number: 1 })
-    const s1e1 = episode({ id: 'e1', season_number: 1, episode_number: 1 })
-    const result = findPriorUnwatched([special, s1e1], new Set(), {
+    const s1e2 = episode({ id: 'e2', season_number: 1, episode_number: 2 })
+    const result = findPriorUnwatched([special, s1e2], new Set(), {
       seasonNumber: 1,
-      episodeNumber: 1,
+      episodeNumber: 3,
     })
-    expect(result.map((ep) => ep.id)).toEqual(['sp1'])
+    expect(result.map((ep) => ep.id)).toEqual(['e2'])
   })
 
   it('excludes episodes at or after the target position', () => {

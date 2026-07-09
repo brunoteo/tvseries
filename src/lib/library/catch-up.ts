@@ -15,6 +15,11 @@ export function findPriorUnwatched(
   })
 
   return episodes
-    .filter((episode) => orderKey(episode) < boundary && !watchedIds.has(episode.id))
+    .filter(
+      (episode) =>
+        episode.season_number > 0 &&
+        orderKey(episode) < boundary &&
+        !watchedIds.has(episode.id),
+    )
     .sort((a, b) => orderKey(a) - orderKey(b))
 }
