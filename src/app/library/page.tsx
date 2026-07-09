@@ -1,17 +1,19 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { listShows } from '@/lib/library/list-shows'
+import { listShows, type LibraryFilter } from '@/lib/library/list-shows'
 import type { WatchStatus } from '@/lib/library/types'
 import { createClient } from '@/lib/supabase/server'
 import { tmdbImageUrl } from '@/lib/tmdb/image'
+import { FavouriteCardButton } from './favourite-card-button'
 import { RemoveCardButton } from './remove-card-button'
 
-const FILTERS: { value: WatchStatus | 'all'; label: string }[] = [
+const FILTERS: { value: LibraryFilter | 'all'; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'watching', label: 'Watching' },
   { value: 'plan_to_watch', label: 'Plan' },
   { value: 'completed', label: 'Completed' },
   { value: 'dropped', label: 'Dropped' },
+  { value: 'favourite', label: 'Favourites' },
 ]
 
 const WATCH_STATUSES: WatchStatus[] = [
@@ -22,14 +24,13 @@ const WATCH_STATUSES: WatchStatus[] = [
 ]
 
 const STATUS_LABEL: Record<WatchStatus, string> = Object.fromEntries(
-  FILTERS.filter((filter) => filter.value !== 'all').map((filter) => [
-    filter.value,
-    filter.label,
-  ]),
+  FILTERS.filter((filter): filter is { value: WatchStatus; label: string } =>
+    (WATCH_STATUSES as string[]).includes(filter.value),
+  ).map((filter) => [filter.value, filter.label]),
 ) as Record<WatchStatus, string>
 
-function isWatchStatus(value: string): value is WatchStatus {
-  return (WATCH_STATUSES as string[]).includes(value)
+function isLibraryFilter(value: string): value is LibraryFilter {
+  return (WATCH_STATUSES as string[]).includes(value) || value === 'favourite'
 }
 
 export default async function LibraryPage({
@@ -38,7 +39,7 @@ export default async function LibraryPage({
   searchParams: Promise<{ status?: string }>
 }) {
   const { status } = await searchParams
-  const activeFilter = status && isWatchStatus(status) ? status : 'all'
+  const activeFilter = status && isLibraryFilter(status) ? status : 'all'
 
   const supabase = await createClient()
   const shows = await listShows(
@@ -106,6 +107,7 @@ export default async function LibraryPage({
                     <div className="h-full bg-gold" style={{ width: `${progressPercent}%` }} />
                   </div>
                   <RemoveCardButton showId={show.id} name={show.name} />
+                  <FavouriteCardButton showId={show.id} isFavourite={show.is_favourite} />
                 </div>
                 <p className="mt-2 font-serif text-base text-primary">{show.name}</p>
                 <p className="text-[11px] text-muted">
