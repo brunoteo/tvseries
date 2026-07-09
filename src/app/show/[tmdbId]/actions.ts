@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { setFavourite } from '@/lib/library/favourite'
 import { refreshShow } from '@/lib/library/refresh-show'
 import { removeShow } from '@/lib/library/remove-show'
 import type { WatchStatus } from '@/lib/library/types'
@@ -77,4 +78,14 @@ export async function removeShowFromLibrary(showId: string): Promise<void> {
   await removeShow(supabase, showId)
   revalidatePath('/library')
   redirect('/library')
+}
+
+export async function toggleFavourite(
+  showId: string,
+  tmdbId: number,
+  isFavourite: boolean,
+): Promise<void> {
+  const supabase = await createClient()
+  await setFavourite(supabase, showId, isFavourite)
+  revalidatePath(`/show/${tmdbId}`)
 }
