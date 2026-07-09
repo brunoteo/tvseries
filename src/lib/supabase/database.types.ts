@@ -98,6 +98,7 @@ export type Database = {
           first_air_date: string | null
           genres: string[]
           id: string
+          is_favourite: boolean
           last_refreshed_at: string
           name: string
           overview: string | null
@@ -113,6 +114,7 @@ export type Database = {
           first_air_date?: string | null
           genres?: string[]
           id?: string
+          is_favourite?: boolean
           last_refreshed_at?: string
           name: string
           overview?: string | null
@@ -128,6 +130,7 @@ export type Database = {
           first_air_date?: string | null
           genres?: string[]
           id?: string
+          is_favourite?: boolean
           last_refreshed_at?: string
           name?: string
           overview?: string | null
