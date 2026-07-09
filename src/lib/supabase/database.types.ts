@@ -195,6 +195,7 @@ export type Database = {
         }
         Returns: string
       }
+      get_library_stats: { Args: never; Returns: Json }
       next_unseen_episode: {
         Args: { p_show_id: string }
         Returns: {
