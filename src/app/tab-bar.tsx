@@ -36,6 +36,17 @@ const TABS = [
       </svg>
     ),
   },
+  {
+    href: '/stats',
+    label: 'Stats',
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+        <path d="M5 20V12" />
+        <path d="M12 20V4" />
+        <path d="M19 20V15" />
+      </svg>
+    ),
+  },
 ]
 
 export function TabBar() {
