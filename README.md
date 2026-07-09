@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TV Series Tracker
 
-## Getting Started
+Personal TV show tracking app: search shows via TMDB, add to library, track watch status per episode, mark favourites, and view watch stats. Built with Next.js and Supabase.
 
-First, run the development server:
+## Features
+
+- TMDB search to find and add shows
+- Per-show, per-episode watch-status tracking
+- Personal library dashboard
+- Favourite shows
+- Watch stats page
+
+## Tech stack
+
+- [Next.js](https://nextjs.org) (App Router)
+- [Supabase](https://supabase.com) (Postgres, Auth)
+- TypeScript, Tailwind CSS
+- [Vitest](https://vitest.dev) for tests
+
+## Getting started
+
+### Prerequisites
+
+- Node.js + [pnpm](https://pnpm.io)
+- [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) (for local dev DB)
+- A [TMDB](https://www.themoviedb.org/settings/api) API key (v3 auth)
+
+### Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+
+# copy env templates and fill in real values
+cp .env.example .env.local
+cp .env.test.example .env.test.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.local` needs your Supabase project URL/key and TMDB API key — see `.env.example` for the exact variables. `.env.test.local` needs a local Supabase stack's credentials (from `pnpm db:start`) for running tests.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Local Supabase stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm db:start   # starts local Supabase (Docker)
+pnpm db:reset   # applies migrations + seed data
+pnpm db:stop
+```
 
-## Learn More
+### Run the app
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+pnpm dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Tests
 
-## Deploy on Vercel
+```bash
+pnpm test
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Scripts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Script | Description |
+| --- | --- |
+| `pnpm dev` | Start dev server |
+| `pnpm build` | Production build |
+| `pnpm start` | Start production server |
+| `pnpm lint` | Lint |
+| `pnpm test` | Run test suite |
+| `pnpm db:start` / `db:stop` | Start/stop local Supabase |
+| `pnpm db:reset` | Reset local DB to migrations + seed |
+| `pnpm db:types` | Regenerate Supabase TypeScript types |
+
+## License
+
+MIT — see [LICENSE](LICENSE).
