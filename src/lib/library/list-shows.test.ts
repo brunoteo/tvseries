@@ -4,6 +4,7 @@ import { addShow } from './add-show'
 import { setWatchStatus } from './watch-status'
 import { toggleEpisodeWatched } from './watched-episodes'
 import { listShows } from './list-shows'
+import { setFavourite } from './favourite'
 import type { NewShowInput } from './types'
 
 const sampleShow: NewShowInput = {
@@ -85,6 +86,27 @@ describe('listShows', () => {
     expect(result).toHaveLength(1)
     expect(result[0].show.id).toBe(watching.id)
     expect(result.some((item) => item.show.id === planned.id)).toBe(false)
+  })
+
+  it('filters by favourite when provided', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const favourite = await addShow(testUser.supabase, {
+      ...sampleShow,
+      tmdbId: 704,
+    })
+    const notFavourite = await addShow(testUser.supabase, {
+      ...sampleShow,
+      tmdbId: 705,
+    })
+    await setFavourite(testUser.supabase, favourite.id, true)
+
+    const result = await listShows(testUser.supabase, 'favourite')
+
+    expect(result).toHaveLength(1)
+    expect(result[0].show.id).toBe(favourite.id)
+    expect(result.some((item) => item.show.id === notFavourite.id)).toBe(false)
   })
 
   it('does not return another user\'s shows', async () => {

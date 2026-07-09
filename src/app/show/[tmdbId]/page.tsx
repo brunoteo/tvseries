@@ -6,6 +6,7 @@ import { getProgress } from '@/lib/library/progress'
 import { getWatchedEpisodeIds } from '@/lib/library/watched-episodes'
 import { createClient } from '@/lib/supabase/server'
 import { tmdbImageUrl } from '@/lib/tmdb/image'
+import { FavouriteButton } from './favourite-button'
 import { RefreshButton } from './refresh-button'
 import { RemoveButton } from './remove-button'
 import { SeasonsAccordion } from './seasons-accordion'
@@ -89,6 +90,11 @@ export default async function ShowDetailPage({
 
         <div className="flex gap-2.5">
           <StatusSelect showId={show.id} tmdbId={tmdbIdNumber} initialStatus={show.watch_status} />
+          <FavouriteButton
+            showId={show.id}
+            tmdbId={tmdbIdNumber}
+            initialIsFavourite={show.is_favourite}
+          />
           <RefreshButton showId={show.id} tmdbId={tmdbIdNumber} />
           <RemoveButton showId={show.id} name={show.name} />
         </div>

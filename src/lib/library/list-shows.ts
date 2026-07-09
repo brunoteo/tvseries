@@ -3,6 +3,8 @@ import type { Database } from '@/lib/supabase/database.types'
 import type { Progress } from './progress'
 import type { Show, WatchStatus } from './types'
 
+export type LibraryFilter = WatchStatus | 'favourite'
+
 export interface ShowWithProgress {
   show: Show
   progress: Progress
@@ -10,14 +12,17 @@ export interface ShowWithProgress {
 
 export async function listShows(
   supabase: SupabaseClient<Database>,
-  status?: WatchStatus,
+  filter?: LibraryFilter,
 ): Promise<ShowWithProgress[]> {
   let query = supabase
     .from('shows')
     .select('*')
     .order('added_at', { ascending: false })
-  if (status) {
-    query = query.eq('watch_status', status)
+
+  if (filter === 'favourite') {
+    query = query.eq('is_favourite', true)
+  } else if (filter) {
+    query = query.eq('watch_status', filter)
   }
 
   const { data: shows, error } = await query
