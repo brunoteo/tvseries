@@ -214,11 +214,10 @@ describe('getLibraryStats', () => {
       new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 15)),
     )
 
-    await toggleEpisodeWatched(testUser.supabase, episodes![0].id, true)
-    await testUser.supabase
+    const { error: insertError } = await testUser.supabase
       .from('watched_episodes')
-      .update({ watched_at: twoMonthsAgo.toISOString() })
-      .eq('episode_id', episodes![0].id)
+      .insert({ episode_id: episodes![0].id, watched_at: twoMonthsAgo.toISOString() })
+    if (insertError) throw new Error(`Failed to insert backdated watched episode: ${insertError.message}`)
     await toggleEpisodeWatched(testUser.supabase, episodes![1].id, true)
 
     const stats = await getLibraryStats(testUser.supabase)
