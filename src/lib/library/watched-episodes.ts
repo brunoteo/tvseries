@@ -80,6 +80,24 @@ export async function markSeasonWatched(
   await reconcileWatchStatusAfterWatchChange(supabase, showId)
 }
 
+export async function markEpisodesWatched(
+  supabase: SupabaseClient<Database>,
+  showId: string,
+  episodeIds: string[],
+): Promise<void> {
+  if (episodeIds.length === 0) return
+
+  const { error } = await supabase.from('watched_episodes').upsert(
+    episodeIds.map((episodeId) => ({ episode_id: episodeId })),
+    { onConflict: 'user_id,episode_id', ignoreDuplicates: true },
+  )
+  if (error) {
+    throw new Error(`Failed to mark episodes watched: ${error.message}`)
+  }
+
+  await reconcileWatchStatusAfterWatchChange(supabase, showId)
+}
+
 export async function getLastWatchedAt(
   supabase: SupabaseClient<Database>,
   showId: string,

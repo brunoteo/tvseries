@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { toggleSeasonWatched, toggleWatched } from './actions'
+import { markEpisodesWatchedBulk, toggleSeasonWatched, toggleWatched } from './actions'
+import { CatchUpModal } from './catch-up-modal'
+import { findPriorUnwatched } from '@/lib/library/catch-up'
 import type { Episode } from '@/lib/library/types'
 
 interface SeasonGroup {
@@ -40,6 +42,12 @@ export function SeasonsAccordion({
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
   const [, startTransition] = useTransition()
 
+  type PendingCatchUp =
+    | { kind: 'episode'; episodeId: string; priorIds: string[] }
+    | { kind: 'season'; seasonNumber: number; seasonEpisodeIds: string[]; priorIds: string[] }
+
+  const [pendingCatchUp, setPendingCatchUp] = useState<PendingCatchUp | null>(null)
+
   const seasons = groupBySeason(episodes)
 
   function toggleExpanded(seasonNumber: number) {
@@ -54,7 +62,7 @@ export function SeasonsAccordion({
     })
   }
 
-  function handleEpisodeToggle(episodeId: string, watched: boolean) {
+  function commitEpisodeWatched(episodeId: string, watched: boolean) {
     setWatchedIds((prev) => {
       const next = new Set(prev)
       if (watched) {
@@ -69,7 +77,24 @@ export function SeasonsAccordion({
     })
   }
 
-  function handleSeasonToggle(seasonNumber: number, seasonEpisodes: Episode[], watched: boolean) {
+  function handleEpisodeToggle(episodeId: string, watched: boolean) {
+    if (watched) {
+      const target = episodes.find((episode) => episode.id === episodeId)
+      if (target) {
+        const priorIds = findPriorUnwatched(episodes, watchedIds, {
+          seasonNumber: target.season_number,
+          episodeNumber: target.episode_number,
+        }).map((episode) => episode.id)
+        if (priorIds.length > 0) {
+          setPendingCatchUp({ kind: 'episode', episodeId, priorIds })
+          return
+        }
+      }
+    }
+    commitEpisodeWatched(episodeId, watched)
+  }
+
+  function commitSeasonWatched(seasonNumber: number, seasonEpisodes: Episode[], watched: boolean) {
     setWatchedIds((prev) => {
       const next = new Set(prev)
       for (const episode of seasonEpisodes) {
@@ -86,7 +111,70 @@ export function SeasonsAccordion({
     })
   }
 
+  function handleSeasonToggle(seasonNumber: number, seasonEpisodes: Episode[], watched: boolean) {
+    if (watched) {
+      const firstEpisode = seasonEpisodes.reduce((earliest, episode) =>
+        episode.episode_number < earliest.episode_number ? episode : earliest,
+      )
+      const priorIds = findPriorUnwatched(episodes, watchedIds, {
+        seasonNumber,
+        episodeNumber: firstEpisode.episode_number,
+      }).map((episode) => episode.id)
+      if (priorIds.length > 0) {
+        setPendingCatchUp({
+          kind: 'season',
+          seasonNumber,
+          seasonEpisodeIds: seasonEpisodes.map((episode) => episode.id),
+          priorIds,
+        })
+        return
+      }
+    }
+    commitSeasonWatched(seasonNumber, seasonEpisodes, watched)
+  }
+
+  function resolvePendingWithCatchUp() {
+    if (!pendingCatchUp) return
+    const targetIds =
+      pendingCatchUp.kind === 'episode'
+        ? [pendingCatchUp.episodeId]
+        : pendingCatchUp.seasonEpisodeIds
+    const allIds = [...pendingCatchUp.priorIds, ...targetIds]
+
+    setWatchedIds((prev) => {
+      const next = new Set(prev)
+      for (const id of allIds) next.add(id)
+      return next
+    })
+    startTransition(async () => {
+      await markEpisodesWatchedBulk(tmdbId, showId, allIds)
+    })
+    setPendingCatchUp(null)
+  }
+
+  function resolvePendingWithJustThisOne() {
+    if (!pendingCatchUp) return
+    if (pendingCatchUp.kind === 'episode') {
+      commitEpisodeWatched(pendingCatchUp.episodeId, true)
+    } else {
+      const seasonEpisodes = episodes.filter((episode) =>
+        pendingCatchUp.seasonEpisodeIds.includes(episode.id),
+      )
+      commitSeasonWatched(pendingCatchUp.seasonNumber, seasonEpisodes, true)
+    }
+    setPendingCatchUp(null)
+  }
+
   return (
+    <>
+    {pendingCatchUp ? (
+      <CatchUpModal
+        priorCount={pendingCatchUp.priorIds.length}
+        onMarkPrevious={resolvePendingWithCatchUp}
+        onJustThisOne={resolvePendingWithJustThisOne}
+        onDismiss={() => setPendingCatchUp(null)}
+      />
+    ) : null}
     <div className="mt-2 flex flex-col gap-2.5 pb-10">
       {seasons.map(({ seasonNumber, episodes: seasonEpisodes }) => {
         const allWatched = seasonEpisodes.every((episode) => watchedIds.has(episode.id))
@@ -166,5 +254,6 @@ export function SeasonsAccordion({
         )
       })}
     </div>
+    </>
   )
 }
