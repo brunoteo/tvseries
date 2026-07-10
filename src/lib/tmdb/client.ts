@@ -28,6 +28,8 @@ interface RawShowDetailsResponse {
   first_air_date: string | null
   genres: { id: number; name: string }[]
   seasons: { season_number: number; episode_count: number }[]
+  vote_average: number
+  vote_count: number
 }
 
 interface RawSeasonDetailsResponse {
@@ -41,6 +43,8 @@ interface RawSeasonDetailsResponse {
     air_date: string | null
     still_path: string | null
     runtime: number | null
+    vote_average: number
+    vote_count: number
   }[]
 }
 
@@ -103,6 +107,8 @@ export async function getShowDetails(tmdbId: number): Promise<TmdbShowDetails> {
         episodeCount: season.episode_count,
       }),
     ),
+    voteAverage: data.vote_average ?? null,
+    voteCount: data.vote_count ?? null,
   }
 }
 
@@ -125,6 +131,8 @@ export async function getSeasonDetails(
         airDate: orNull(episode.air_date),
         stillPath: episode.still_path,
         runtime: episode.runtime,
+        voteAverage: episode.vote_average ?? null,
+        voteCount: episode.vote_count ?? null,
       }),
     ),
   }

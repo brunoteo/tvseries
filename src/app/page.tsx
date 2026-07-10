@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { getContinueWatching } from '@/lib/library/continue-watching'
 import { getRecentlyAired } from '@/lib/library/recently-aired'
+import { getUpcomingAired } from '@/lib/library/upcoming-aired'
 import { createClient } from '@/lib/supabase/server'
 import { tmdbImageUrl } from '@/lib/tmdb/image'
 import { ContinueWatchingHero, ContinueWatchingThumb } from './continue-watching-card'
@@ -37,10 +38,12 @@ export default async function Home() {
       data: { user },
     },
     continueWatching,
+    upcomingAired,
     recentlyAired,
   ] = await Promise.all([
     supabase.auth.getUser(),
     getContinueWatching(supabase),
+    getUpcomingAired(supabase),
     getRecentlyAired(supabase),
   ])
 
@@ -81,6 +84,41 @@ export default async function Home() {
           <p className="text-sm text-body">
             Nothing to continue — mark a show as Watching to see it here.
           </p>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xs tracking-[0.14em] text-muted uppercase">
+          Upcoming
+        </h2>
+        {upcomingAired.length === 0 ? (
+          <p className="text-sm text-body">Nothing airing in the next two weeks.</p>
+        ) : (
+          <ul className="flex flex-col">
+            {upcomingAired.map(({ show, episode }) => {
+              const thumbUrl = tmdbImageUrl(show.poster_path, 'w200')
+              return (
+                <li key={episode.id} className="border-b border-border-soft last:border-b-0">
+                  <Link href={`/show/${show.tmdb_id}`} className="flex items-center gap-3.5 py-2.5">
+                    <div
+                      className="poster-fallback h-11 w-11 shrink-0 overflow-hidden rounded-[10px] bg-cover bg-center"
+                      style={thumbUrl ? { backgroundImage: `url(${thumbUrl})` } : undefined}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-primary">
+                        {show.name}{' '}
+                        <span className="font-normal text-faint">
+                          · S{episode.season_number} E{episode.episode_number}
+                        </span>
+                      </p>
+                      <p className="truncate text-xs text-muted">{episode.name ?? 'Untitled'}</p>
+                    </div>
+                    <span className="shrink-0 text-xs text-muted">{episode.air_date}</span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
         )}
       </section>
 

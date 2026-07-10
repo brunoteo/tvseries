@@ -22,6 +22,8 @@ export interface NewEpisodeInput {
   airDate: string | null
   stillPath: string | null
   runtime: number | null
+  voteAverage?: number | null
+  voteCount?: number | null
 }
 
 export interface NewShowInput {
@@ -33,5 +35,7 @@ export interface NewShowInput {
   status: string | null
   firstAirDate: string | null
   genres: string[]
+  voteAverage?: number | null
+  voteCount?: number | null
   episodes: NewEpisodeInput[]
 }

@@ -132,4 +132,37 @@ describe('addShow', () => {
       .eq('tmdb_id', 42009)
     expect(shows).toHaveLength(0)
   })
+
+  it('stores vote_average and vote_count for the show and its episodes', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const ratedShow: NewShowInput = {
+      ...sampleShow,
+      tmdbId: 55555,
+      voteAverage: 8.4,
+      voteCount: 21000,
+      episodes: sampleShow.episodes.map((episode) => ({
+        ...episode,
+        voteAverage: 7.9,
+        voteCount: 340,
+      })),
+    }
+
+    const show = await addShow(testUser.supabase, ratedShow)
+
+    expect(show.vote_average).toBe(8.4)
+    expect(show.vote_count).toBe(21000)
+
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('*')
+      .eq('show_id', show.id)
+
+    expect(
+      episodes?.every(
+        (episode) => episode.vote_average === 7.9 && episode.vote_count === 340,
+      ),
+    ).toBe(true)
+  })
 })

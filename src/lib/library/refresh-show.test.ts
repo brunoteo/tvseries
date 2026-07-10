@@ -164,4 +164,33 @@ describe('refreshShow', () => {
 
     expect(refreshed.watch_status).toBe('plan_to_watch')
   })
+
+  it('updates vote_average and vote_count on refresh', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const added = await addShow(testUser.supabase, originalShow)
+
+    const refreshed = await refreshShow(testUser.supabase, added.id, {
+      ...originalShow,
+      voteAverage: 9.1,
+      voteCount: 5000,
+      episodes: originalShow.episodes.map((episode) => ({
+        ...episode,
+        voteAverage: 8.8,
+        voteCount: 120,
+      })),
+    })
+
+    expect(refreshed.vote_average).toBe(9.1)
+    expect(refreshed.vote_count).toBe(5000)
+
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('*')
+      .eq('show_id', added.id)
+
+    expect(episodes?.[0].vote_average).toBe(8.8)
+    expect(episodes?.[0].vote_count).toBe(120)
+  })
 })

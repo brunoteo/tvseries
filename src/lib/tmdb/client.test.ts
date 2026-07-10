@@ -120,6 +120,8 @@ describe('tmdb client', () => {
             { season_number: 0, episode_count: 2 },
             { season_number: 1, episode_count: 10 },
           ],
+          vote_average: 8.4,
+          vote_count: 21000,
         }),
       )
 
@@ -138,6 +140,8 @@ describe('tmdb client', () => {
           { seasonNumber: 0, episodeCount: 2 },
           { seasonNumber: 1, episodeCount: 10 },
         ],
+        voteAverage: 8.4,
+        voteCount: 21000,
       })
     })
 
@@ -177,6 +181,8 @@ describe('tmdb client', () => {
               air_date: '2011-04-17',
               still_path: '/still.jpg',
               runtime: 62,
+              vote_average: 8.1,
+              vote_count: 320,
             },
           ],
         }),
@@ -196,6 +202,8 @@ describe('tmdb client', () => {
             airDate: '2011-04-17',
             stillPath: '/still.jpg',
             runtime: 62,
+            voteAverage: 8.1,
+            voteCount: 320,
           },
         ],
       })

@@ -103,6 +103,14 @@ export default async function LibraryPage({
                   >
                     {progressPercent}%
                   </span>
+                  {show.vote_count && show.vote_count > 0 ? (
+                    <span
+                      className="absolute bottom-2.5 left-2.5 rounded-full px-2 py-0.5 text-[10px] font-semibold text-gold backdrop-blur-sm"
+                      style={{ background: 'rgba(25,22,16,.7)' }}
+                    >
+                      ★ {show.vote_average?.toFixed(1)}
+                    </span>
+                  ) : null}
                   <div className="absolute inset-x-0 bottom-0 h-1 bg-white/15">
                     <div className="h-full bg-gold" style={{ width: `${progressPercent}%` }} />
                   </div>

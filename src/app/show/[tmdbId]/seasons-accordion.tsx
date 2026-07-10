@@ -243,7 +243,12 @@ export function SeasonsAccordion({
                         >
                           E{episode.episode_number} · {episode.name ?? 'Untitled'}
                         </span>
-                        <span className="text-[11px] text-faint">{episode.air_date ?? 'Unknown'}</span>
+                        <span className="text-[11px] text-faint">
+                          {episode.vote_count && episode.vote_count > 0
+                            ? `★ ${episode.vote_average?.toFixed(1)} · `
+                            : ''}
+                          {episode.air_date ?? 'Unknown'}
+                        </span>
                       </label>
                     </li>
                   )

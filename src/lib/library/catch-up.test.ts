@@ -15,6 +15,8 @@ function episode(overrides: Partial<Episode>): Episode {
     air_date: null,
     still_path: null,
     runtime: null,
+    vote_average: null,
+    vote_count: null,
     ...overrides,
   }
 }

@@ -76,6 +76,9 @@ export default async function ShowDetailPage({
           <div className="pb-1">
             <h1 className="font-serif text-[26px] leading-[1.05] text-primary">{show.name}</h1>
             <p className="mt-1 text-xs text-secondary">
+              {show.vote_count && show.vote_count > 0 ? (
+                <span className="text-gold">★ {show.vote_average?.toFixed(1)} · </span>
+              ) : null}
               {show.first_air_date ? show.first_air_date.slice(0, 4) : 'Unknown year'}
               {show.genres.length > 0 ? ` · ${show.genres.join(', ')}` : ''}
             </p>

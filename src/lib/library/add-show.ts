@@ -23,6 +23,8 @@ export async function addShow(
       p_status: input.status as string,
       p_first_air_date: input.firstAirDate as string,
       p_genres: input.genres,
+      p_vote_average: (input.voteAverage ?? null) as number,
+      p_vote_count: (input.voteCount ?? null) as number,
       p_episodes: input.episodes.map((episode) => ({
         tmdb_episode_id: episode.tmdbEpisodeId,
         season_number: episode.seasonNumber,
@@ -32,6 +34,8 @@ export async function addShow(
         air_date: episode.airDate,
         still_path: episode.stillPath,
         runtime: episode.runtime,
+        vote_average: episode.voteAverage ?? null,
+        vote_count: episode.voteCount ?? null,
       })),
     },
   )
