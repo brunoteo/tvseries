@@ -21,6 +21,8 @@ export interface TmdbShowDetails {
   firstAirDate: string | null
   genres: string[]
   seasons: TmdbSeasonSummary[]
+  voteAverage: number | null
+  voteCount: number | null
 }
 
 export interface TmdbEpisode {
@@ -32,6 +34,8 @@ export interface TmdbEpisode {
   airDate: string | null
   stillPath: string | null
   runtime: number | null
+  voteAverage: number | null
+  voteCount: number | null
 }
 
 export interface TmdbSeasonDetails {
