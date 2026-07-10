@@ -47,6 +47,8 @@ export type Database = {
           still_path: string | null
           tmdb_episode_id: number
           user_id: string
+          vote_average: number | null
+          vote_count: number | null
         }
         Insert: {
           air_date?: string | null
@@ -60,6 +62,8 @@ export type Database = {
           still_path?: string | null
           tmdb_episode_id: number
           user_id?: string
+          vote_average?: number | null
+          vote_count?: number | null
         }
         Update: {
           air_date?: string | null
@@ -73,6 +77,8 @@ export type Database = {
           still_path?: string | null
           tmdb_episode_id?: number
           user_id?: string
+          vote_average?: number | null
+          vote_count?: number | null
         }
         Relationships: [
           {
@@ -106,6 +112,8 @@ export type Database = {
           status: string | null
           tmdb_id: number
           user_id: string
+          vote_average: number | null
+          vote_count: number | null
           watch_status: Database["public"]["Enums"]["watch_status"]
         }
         Insert: {
@@ -122,6 +130,8 @@ export type Database = {
           status?: string | null
           tmdb_id: number
           user_id?: string
+          vote_average?: number | null
+          vote_count?: number | null
           watch_status?: Database["public"]["Enums"]["watch_status"]
         }
         Update: {
@@ -138,6 +148,8 @@ export type Database = {
           status?: string | null
           tmdb_id?: number
           user_id?: string
+          vote_average?: number | null
+          vote_count?: number | null
           watch_status?: Database["public"]["Enums"]["watch_status"]
         }
         Relationships: []
@@ -192,6 +204,8 @@ export type Database = {
           p_poster_path: string
           p_status: string
           p_tmdb_id: number
+          p_vote_average: number
+          p_vote_count: number
         }
         Returns: string
       }
@@ -210,6 +224,8 @@ export type Database = {
           still_path: string | null
           tmdb_episode_id: number
           user_id: string
+          vote_average: number | null
+          vote_count: number | null
         }[]
         SetofOptions: {
           from: "*"
@@ -229,6 +245,8 @@ export type Database = {
           p_poster_path: string
           p_show_id: string
           p_status: string
+          p_vote_average: number
+          p_vote_count: number
         }
         Returns: string
       }
