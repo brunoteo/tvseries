@@ -107,7 +107,7 @@ export default async function Home() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-primary">
                         {show.name}{' '}
-                        <span className="font-normal text-faint">
+                        <span className="font-normal text-body">
                           · S{episode.season_number} E{episode.episode_number}
                         </span>
                       </p>
@@ -142,7 +142,7 @@ export default async function Home() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-primary">
                         {show.name}{' '}
-                        <span className="font-normal text-faint">
+                        <span className="font-normal text-body">
                           · S{episode.season_number} E{episode.episode_number}
                         </span>
                       </p>
