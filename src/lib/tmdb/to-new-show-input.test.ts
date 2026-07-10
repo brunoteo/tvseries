@@ -15,6 +15,8 @@ const show: TmdbShowDetails = {
     { seasonNumber: 0, episodeCount: 1 },
     { seasonNumber: 1, episodeCount: 2 },
   ],
+  voteAverage: 8.4,
+  voteCount: 21000,
 }
 
 const seasons: TmdbSeasonDetails[] = [
@@ -30,6 +32,8 @@ const seasons: TmdbSeasonDetails[] = [
         airDate: '2011-04-01',
         stillPath: null,
         runtime: 10,
+        voteAverage: 0,
+        voteCount: 0,
       },
     ],
   },
@@ -45,6 +49,8 @@ const seasons: TmdbSeasonDetails[] = [
         airDate: '2011-04-17',
         stillPath: '/still1.jpg',
         runtime: 62,
+        voteAverage: 8.1,
+        voteCount: 320,
       },
       {
         id: 2,
@@ -55,6 +61,8 @@ const seasons: TmdbSeasonDetails[] = [
         airDate: '2011-04-24',
         stillPath: '/still2.jpg',
         runtime: 58,
+        voteAverage: 7.9,
+        voteCount: 280,
       },
     ],
   },
@@ -72,6 +80,8 @@ describe('buildNewShowInput', () => {
     expect(input.status).toBe('Ended')
     expect(input.firstAirDate).toBe('2011-04-17')
     expect(input.genres).toEqual(['Drama'])
+    expect(input.voteAverage).toBe(8.4)
+    expect(input.voteCount).toBe(21000)
   })
 
   it('flattens every season, including season 0, into one episode list', () => {
@@ -97,6 +107,8 @@ describe('buildNewShowInput', () => {
       airDate: '2011-04-17',
       stillPath: '/still1.jpg',
       runtime: 62,
+      voteAverage: 8.1,
+      voteCount: 320,
     })
   })
 })

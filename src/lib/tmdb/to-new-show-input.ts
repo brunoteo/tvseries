@@ -16,6 +16,8 @@ export function buildNewShowInput(
         airDate: episode.airDate,
         stillPath: episode.stillPath,
         runtime: episode.runtime,
+        voteAverage: episode.voteAverage,
+        voteCount: episode.voteCount,
       }),
     ),
   )
@@ -29,6 +31,8 @@ export function buildNewShowInput(
     status: show.status,
     firstAirDate: show.firstAirDate,
     genres: show.genres,
+    voteAverage: show.voteAverage,
+    voteCount: show.voteCount,
     episodes,
   }
 }
