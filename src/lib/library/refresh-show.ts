@@ -18,6 +18,9 @@ export async function refreshShow(
     p_status: input.status as string,
     p_first_air_date: input.firstAirDate as string,
     p_genres: input.genres,
+    // TODO(Task 6): wire real TMDB vote data through NewShowInput.
+    p_vote_average: null as unknown as number,
+    p_vote_count: null as unknown as number,
     p_episodes: input.episodes.map((episode) => ({
       tmdb_episode_id: episode.tmdbEpisodeId,
       season_number: episode.seasonNumber,
