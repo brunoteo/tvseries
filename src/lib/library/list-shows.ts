@@ -25,19 +25,18 @@ export async function listShows(
     query = query.eq('watch_status', filter)
   }
 
-  const { data: shows, error } = await query
+  const [
+    { data: shows, error },
+    { data: progressRows, error: progressError },
+  ] = await Promise.all([
+    query,
+    supabase.from('show_progress').select('show_id, watched_episodes, total_episodes'),
+  ])
+
   if (error) {
     throw new Error(`Failed to load shows: ${error.message}`)
   }
   if (!shows || shows.length === 0) return []
-
-  const { data: progressRows, error: progressError } = await supabase
-    .from('show_progress')
-    .select('show_id, watched_episodes, total_episodes')
-    .in(
-      'show_id',
-      shows.map((show) => show.id),
-    )
 
   if (progressError) {
     throw new Error(`Failed to load progress: ${progressError.message}`)

@@ -22,23 +22,23 @@ export async function getRecentlyAired(
   const today = isoDateDaysAgo(0)
   const since = isoDateDaysAgo(windowDays)
 
-  const { data: episodes, error } = await supabase
-    .from('episodes')
-    .select('*')
-    .gte('air_date', since)
-    .lte('air_date', today)
-    .order('air_date', { ascending: false })
+  const [
+    { data: episodes, error },
+    { data: shows, error: showsError },
+  ] = await Promise.all([
+    supabase
+      .from('episodes')
+      .select('*')
+      .gte('air_date', since)
+      .lte('air_date', today)
+      .order('air_date', { ascending: false }),
+    supabase.from('shows').select('*'),
+  ])
 
   if (error) {
     throw new Error(`Failed to load recently aired episodes: ${error.message}`)
   }
   if (!episodes || episodes.length === 0) return []
-
-  const showIds = Array.from(new Set(episodes.map((episode) => episode.show_id)))
-  const { data: shows, error: showsError } = await supabase
-    .from('shows')
-    .select('*')
-    .in('id', showIds)
 
   if (showsError) {
     throw new Error(

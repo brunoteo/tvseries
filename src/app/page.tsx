@@ -31,11 +31,15 @@ function getStatLine(inProgressCount: number, newEpisodesCount: number): string 
 
 export default async function Home() {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
 
-  const [continueWatching, recentlyAired] = await Promise.all([
+  const [
+    {
+      data: { user },
+    },
+    continueWatching,
+    recentlyAired,
+  ] = await Promise.all([
+    supabase.auth.getUser(),
     getContinueWatching(supabase),
     getRecentlyAired(supabase),
   ])
