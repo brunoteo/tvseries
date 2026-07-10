@@ -105,13 +105,13 @@ export default async function Home() {
                       style={thumbUrl ? { backgroundImage: `url(${thumbUrl})` } : undefined}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-primary">
-                        {show.name}{' '}
-                        <span className="font-normal text-body">
-                          · S{episode.season_number} E{episode.episode_number}
-                        </span>
+                      <p className="truncate text-sm font-medium text-primary">{show.name}</p>
+                      <p className="truncate text-xs text-muted">
+                        <span className="text-body">
+                          S{episode.season_number} E{episode.episode_number}
+                        </span>{' '}
+                        · {episode.name ?? 'Untitled'}
                       </p>
-                      <p className="truncate text-xs text-muted">{episode.name ?? 'Untitled'}</p>
                     </div>
                     <span className="shrink-0 text-xs text-muted">{episode.air_date}</span>
                   </Link>
@@ -140,13 +140,13 @@ export default async function Home() {
                       style={thumbUrl ? { backgroundImage: `url(${thumbUrl})` } : undefined}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-primary">
-                        {show.name}{' '}
-                        <span className="font-normal text-body">
-                          · S{episode.season_number} E{episode.episode_number}
-                        </span>
+                      <p className="truncate text-sm font-medium text-primary">{show.name}</p>
+                      <p className="truncate text-xs text-muted">
+                        <span className="text-body">
+                          S{episode.season_number} E{episode.episode_number}
+                        </span>{' '}
+                        · {episode.name ?? 'Untitled'}
                       </p>
-                      <p className="truncate text-xs text-muted">{episode.name ?? 'Untitled'}</p>
                     </div>
                     <span className="shrink-0 text-xs text-muted">{episode.air_date}</span>
                   </Link>
