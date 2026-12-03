@@ -9,8 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { getShowRefreshList, revalidateLibraryViews } from './actions'
-import { refreshShowFromTmdb } from './show/[tmdbId]/actions'
+import { getShowRefreshList, refreshShowFromTmdb, revalidateLibraryViews } from './actions'
 import { runWithConcurrency } from '@/lib/concurrency/run-with-concurrency'
 
 const REFRESH_CONCURRENCY = 5

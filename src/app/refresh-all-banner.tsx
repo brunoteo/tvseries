@@ -10,47 +10,47 @@ export function RefreshAllBanner() {
   const [expanded, setExpanded] = useState(false)
 
   useEffect(() => {
-    if (status !== 'done') return
+    // Failures stay until read.
+    if (status !== 'done' || errors.length > 0) return
     const timer = setTimeout(dismiss, AUTO_DISMISS_MS)
     return () => clearTimeout(timer)
-  }, [status, dismiss])
+  }, [status, errors.length, dismiss])
 
   if (status === 'idle') return null
 
+  const refreshed = completed - errors.length
+
   return (
-    <div className="fixed inset-x-0 bottom-24 z-50 mx-auto w-full max-w-md px-6">
-      <div className="rounded-[13px] border border-border bg-overlay px-4 py-3 shadow-lg">
+    <div className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-50 mx-auto w-full max-w-md px-4">
+      <div className="rounded-2xl border border-border bg-overlay px-4 py-2 text-sm">
         {status === 'running' ? (
-          <p className="text-sm text-primary">
-            Refreshing {completed}/{total} shows…
+          <p role="status" className="py-2">
+            Refreshing {completed} of {total} shows
           </p>
         ) : (
-          <div className="flex flex-col gap-1">
+          <>
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm text-primary">
-                {completed}/{total} refreshed
-                {errors.length > 0 ? ` · ${errors.length} failed` : ''}
+              <p role="status">
+                {errors.length > 0
+                  ? `${refreshed} of ${total} refreshed, ${errors.length} failed`
+                  : `${total} shows refreshed`}
               </p>
-              <button
-                type="button"
-                onClick={dismiss}
-                aria-label="Dismiss"
-                className="text-xs text-muted"
-              >
-                Dismiss
+              <button type="button" onClick={dismiss} className="min-h-11 px-2 text-secondary">
+                Close
               </button>
             </div>
             {errors.length > 0 ? (
               <button
                 type="button"
+                aria-expanded={expanded}
                 onClick={() => setExpanded((value) => !value)}
-                className="text-left text-xs text-muted underline"
+                className="min-h-11 text-secondary underline"
               >
                 {expanded ? 'Hide details' : 'Show details'}
               </button>
             ) : null}
             {expanded ? (
-              <ul className="mt-1 flex flex-col gap-0.5 text-xs text-faint">
+              <ul className="flex max-h-60 flex-col gap-1 overflow-y-auto pb-2 text-muted">
                 {errors.map((error) => (
                   <li key={error.name}>
                     {error.name}: {error.message}
@@ -58,7 +58,7 @@ export function RefreshAllBanner() {
                 ))}
               </ul>
             ) : null}
-          </div>
+          </>
         )}
       </div>
     </div>

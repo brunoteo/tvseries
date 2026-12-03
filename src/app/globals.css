@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --color-base: #191610;
+  --color-canvas: #191610;
   --color-surface: rgba(255, 255, 255, 0.03);
   --color-surface-strong: rgba(255, 255, 255, 0.06);
   --color-overlay: #27241e;
@@ -12,29 +12,220 @@
   --color-primary: #f4f1ea;
   --color-secondary: #c9c3b8;
   --color-body: #a8a29a;
-  --color-muted: #8f8a80;
-  --color-faint: #7c7568;
+  --color-muted: #9b958b;
+  --color-danger: #f08a8a;
   --font-sans: var(--font-geist), system-ui, sans-serif;
   --font-serif: var(--font-instrument-serif), serif;
 }
 
+:root {
+  color-scheme: dark;
+  accent-color: var(--color-gold);
+  --tab-bar: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+html {
+  /* Keeps focused elements clear of the fixed tab bar. */
+  scroll-padding-bottom: calc(var(--tab-bar) + 1rem);
+}
+
 body {
-  background: var(--color-base);
+  background: var(--color-canvas);
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+:where(a, button, input, select, summary, label):focus-visible,
+:where(label):has(input:focus-visible) {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* Page padding that stays clear of the status bar when installed. */
+@utility page {
+  padding-inline: 1.25rem;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 1.25rem);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
+
+/* Press feedback, the only motion on ordinary controls. */
+@utility pressable {
+  transition: scale 120ms ease-out;
+  &:active {
+    scale: 0.97;
+  }
 }
 
 .poster-fallback {
-  background-color: rgba(255, 255, 255, 0.02);
-  background-image: repeating-linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.04) 0px,
-    rgba(255, 255, 255, 0.04) 9px,
-    transparent 9px,
-    transparent 18px
-  );
+  background-color: rgba(255, 255, 255, 0.04);
 }
 
-::-webkit-scrollbar {
+/* Safari drops these from the top layer before their exit ends: stay above the tab bar. */
+.sheet,
+.toast {
+  z-index: 60;
+}
+
+/* Bottom sheet */
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 28rem;
+  max-height: 88dvh;
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  border: 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: var(--color-overlay);
+  color: var(--color-primary);
+  opacity: 0;
+  transition-property: opacity, translate, display, overlay;
+  transition-duration: 220ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    translate: 0 100%;
+  }
+
+  &:modal {
+    overscroll-behavior: contain;
+  }
+
+  &::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgba(0, 0, 0, 0);
+    transition-property: background-color, display, overlay;
+    transition-duration: 220ms;
+    transition-behavior: allow-discrete;
+  }
+
+  &[open] {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 0;
+
+      @starting-style {
+        translate: 0 100%;
+      }
+    }
+
+    &::backdrop {
+      background: rgba(0, 0, 0, 0.6);
+
+      @starting-style {
+        background: rgba(0, 0, 0, 0);
+      }
+    }
+  }
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  inset: auto 0 calc(var(--tab-bar) + 0.75rem);
+  width: calc(100% - 2rem);
+  max-width: 26rem;
+  margin: 0 auto;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-overlay);
+  color: var(--color-primary);
+  opacity: 0;
+  transition-property: opacity, translate, display, overlay;
+  transition-duration: 180ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    translate: 0 0.75rem;
+  }
+
+  &:popover-open {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+
+      @media (prefers-reduced-motion: no-preference) {
+        translate: 0 0.75rem;
+      }
+    }
+  }
+}
+
+/* Seasons */
+.season > summary {
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.season > summary .chevron {
+  rotate: 0deg;
+  transition: rotate 180ms;
+}
+
+.season[open] > summary .chevron {
+  rotate: 90deg;
+}
+
+.season::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.season:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .season::details-content {
+    transition: block-size, content-visibility;
+    transition-duration: 220ms;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Poster morph between a list and the show screen */
+::view-transition-group(.poster) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+::view-transition-group(tab-bar) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(tab-bar) {
   display: none;
+}
+
+::view-transition-new(tab-bar) {
+  animation: none;
 }
 
 .skeleton {
@@ -58,5 +249,12 @@ body {
   *::after {
     transition-duration: 0.001ms !important;
     animation-duration: 0.001ms !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

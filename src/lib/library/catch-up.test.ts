@@ -12,7 +12,7 @@ function episode(overrides: Partial<Episode>): Episode {
     episode_number: 1,
     name: null,
     overview: null,
-    air_date: null,
+    air_date: '2020-01-01',
     still_path: null,
     runtime: null,
     vote_average: null,
@@ -21,13 +21,15 @@ function episode(overrides: Partial<Episode>): Episode {
   }
 }
 
+const today = '2026-12-03'
+
 describe('findPriorUnwatched', () => {
   it('returns empty when no episode airs before the target', () => {
     const episodes = [episode({ id: 'e1', season_number: 1, episode_number: 1 })]
     const result = findPriorUnwatched(episodes, new Set(), {
       seasonNumber: 1,
       episodeNumber: 1,
-    })
+    }, today)
     expect(result).toEqual([])
   })
 
@@ -39,7 +41,7 @@ describe('findPriorUnwatched', () => {
     const result = findPriorUnwatched(episodes, new Set(['e1']), {
       seasonNumber: 1,
       episodeNumber: 2,
-    })
+    }, today)
     expect(result).toEqual([])
   })
 
@@ -50,7 +52,7 @@ describe('findPriorUnwatched', () => {
     const result = findPriorUnwatched([e1, e2, e3], new Set(), {
       seasonNumber: 2,
       episodeNumber: 1,
-    })
+    }, today)
     expect(result.map((ep) => ep.id)).toEqual(['e1', 'e2'])
   })
 
@@ -60,7 +62,7 @@ describe('findPriorUnwatched', () => {
     const result = findPriorUnwatched([special, s1e2], new Set(), {
       seasonNumber: 1,
       episodeNumber: 3,
-    })
+    }, today)
     expect(result.map((ep) => ep.id)).toEqual(['e2'])
   })
 
@@ -71,7 +73,20 @@ describe('findPriorUnwatched', () => {
     const result = findPriorUnwatched([e1, e2, e3], new Set(), {
       seasonNumber: 1,
       episodeNumber: 2,
-    })
+    }, today)
+    expect(result.map((ep) => ep.id)).toEqual(['e1'])
+  })
+
+  it('excludes episodes that have not aired yet or have no date', () => {
+    const aired = episode({ id: 'e1', episode_number: 1 })
+    const future = episode({ id: 'e2', episode_number: 2, air_date: '2099-01-01' })
+    const unknown = episode({ id: 'e3', episode_number: 3, air_date: null })
+    const result = findPriorUnwatched(
+      [aired, future, unknown],
+      new Set(),
+      { seasonNumber: 1, episodeNumber: 4 },
+      today,
+    )
     expect(result.map((ep) => ep.id)).toEqual(['e1'])
   })
 })

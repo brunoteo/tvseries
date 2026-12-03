@@ -60,9 +60,23 @@ function requireApiKey(): string {
   return key
 }
 
+class TmdbError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
+export function isTmdbNotFound(error: unknown): boolean {
+  return error instanceof TmdbError && error.status === 404
+}
+
 async function tmdbFetch<T>(
   path: string,
   params: Record<string, string> = {},
+  init?: RequestInit,
 ): Promise<T> {
   const url = new URL(`${TMDB_API_BASE_URL}${path}`)
   url.searchParams.set('api_key', requireApiKey())
@@ -70,17 +84,17 @@ async function tmdbFetch<T>(
     url.searchParams.set(key, value)
   }
 
-  const res = await fetch(url)
+  const res = await (init ? fetch(url, init) : fetch(url))
   if (!res.ok) {
-    throw new Error(
+    throw new TmdbError(
+      res.status,
       `TMDB request failed: ${res.status} ${res.statusText} (${path})`,
     )
   }
   return res.json() as Promise<T>
 }
 
-export async function searchShows(query: string): Promise<TmdbSearchResult[]> {
-  const data = await tmdbFetch<RawSearchResponse>('/search/tv', { query })
+function toSearchResults(data: RawSearchResponse): TmdbSearchResult[] {
   return data.results.map((result) => ({
     id: result.id,
     name: result.name,
@@ -88,6 +102,20 @@ export async function searchShows(query: string): Promise<TmdbSearchResult[]> {
     posterPath: result.poster_path,
     firstAirDate: orNull(result.first_air_date),
   }))
+}
+
+export async function searchShows(query: string): Promise<TmdbSearchResult[]> {
+  return toSearchResults(await tmdbFetch<RawSearchResponse>('/search/tv', { query }))
+}
+
+const TRENDING_REVALIDATE_SECONDS = 6 * 60 * 60
+
+export async function getTrendingShows(): Promise<TmdbSearchResult[]> {
+  return toSearchResults(
+    await tmdbFetch<RawSearchResponse>('/trending/tv/week', {}, {
+      next: { revalidate: TRENDING_REVALIDATE_SECONDS },
+    }),
+  )
 }
 
 export async function getShowDetails(tmdbId: number): Promise<TmdbShowDetails> {

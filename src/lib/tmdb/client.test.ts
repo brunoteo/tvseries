@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { searchShows, getShowDetails, getSeasonDetails } from './client'
+import {
+  getSeasonDetails,
+  getShowDetails,
+  getTrendingShows,
+  isTmdbNotFound,
+  searchShows,
+} from './client'
 
 const okResponse = (body: unknown) =>
   ({ ok: true, status: 200, statusText: 'OK', json: async () => body }) as Response
@@ -231,6 +237,39 @@ describe('tmdb client', () => {
       const season = await getSeasonDetails(1399, 1)
 
       expect(season.episodes[0].airDate).toBeNull()
+    })
+  })
+
+  describe('getTrendingShows', () => {
+    it('maps the weekly trending list', async () => {
+      vi.mocked(fetch).mockResolvedValue(
+        okResponse({
+          results: [
+            { id: 1, name: 'Hot Show', overview: '', poster_path: null, first_air_date: '' },
+          ],
+        }),
+      )
+
+      const results = await getTrendingShows()
+
+      const requestedUrl = vi.mocked(fetch).mock.calls[0][0] as URL
+      expect(requestedUrl.pathname).toBe('/3/trending/tv/week')
+      expect(results).toEqual([
+        { id: 1, name: 'Hot Show', overview: '', posterPath: null, firstAirDate: null },
+      ])
+    })
+  })
+
+  describe('isTmdbNotFound', () => {
+    it('recognises a 404 and nothing else', async () => {
+      vi.mocked(fetch).mockResolvedValueOnce(errorResponse(404, 'Not Found'))
+      const notFound = await getShowDetails(1).catch((error: unknown) => error)
+      vi.mocked(fetch).mockResolvedValueOnce(errorResponse(500, 'Server Error'))
+      const serverError = await getShowDetails(1).catch((error: unknown) => error)
+
+      expect(isTmdbNotFound(notFound)).toBe(true)
+      expect(isTmdbNotFound(serverError)).toBe(false)
+      expect(isTmdbNotFound(new Error('other'))).toBe(false)
     })
   })
 })

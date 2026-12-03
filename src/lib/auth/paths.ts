@@ -2,7 +2,7 @@
 const PUBLIC_PREFIXES = ['/login', '/auth']
 
 /** Exact routes reachable without an authenticated session. */
-const PUBLIC_EXACT = ['/manifest.webmanifest']
+const PUBLIC_EXACT = ['/manifest.webmanifest', '/sw.js', '/offline.html']
 
 /**
  * True when `pathname` is a public route (exact match or nested under a public
