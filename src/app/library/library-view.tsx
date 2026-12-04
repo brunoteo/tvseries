@@ -9,7 +9,7 @@ import { RemoveShow } from '../ui/remove-show'
 import { Sheet, SheetAction } from '../ui/sheet'
 import { PosterTransition, ShowLink } from '../ui/show-link'
 import { useShowActions } from '../ui/use-show-actions'
-import { WATCH_STATUS_OPTIONS } from '../ui/watch-status'
+import { WATCH_STATUS_LABEL, WATCH_STATUS_OPTIONS, statusChipClass } from '../ui/watch-status'
 import {
   countByFilter,
   filterAndSort,
@@ -177,16 +177,23 @@ function LibraryCard({
     <li>
       <ShowLink
         show={{ tmdbId: show.tmdb_id, name: show.name, posterPath: show.poster_path }}
-        aria-label={show.name}
+        aria-label={`${show.name}, ${WATCH_STATUS_LABEL[show.watch_status]}`}
         className="block"
       >
-        <PosterTransition tmdbId={show.tmdb_id}>
-          <Poster
-            path={show.poster_path}
-            sizes="(max-width: 448px) 50vw, 224px"
-            className="rounded-2xl"
-          />
-        </PosterTransition>
+        <div className="relative">
+          <PosterTransition tmdbId={show.tmdb_id}>
+            <Poster
+              path={show.poster_path}
+              sizes="(max-width: 448px) 50vw, 224px"
+              className="rounded-2xl"
+            />
+          </PosterTransition>
+          <span
+            className={`absolute top-2 left-2 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm ${statusChipClass(show.watch_status)}`}
+          >
+            {WATCH_STATUS_LABEL[show.watch_status]}
+          </span>
+        </div>
         <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/15">
           <div className="h-full bg-gold" style={{ width: `${percent}%` }} />
         </div>
