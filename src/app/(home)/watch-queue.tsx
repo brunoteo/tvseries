@@ -1,12 +1,14 @@
 'use client'
 
 import Image from 'next/image'
-import { useTransition } from 'react'
+import { useState, useTransition } from 'react'
+import { inStableOrder } from './stable-order'
 import { attempt } from '../action-result'
 import { setEpisodeWatched } from '../actions'
 import { CheckIcon } from '../ui/icons'
 import { Poster } from '../ui/poster'
 import { PosterTransition, ShowLink } from '../ui/show-link'
+import { SwipeRow } from '../ui/swipe-row'
 import { SAVE_FAILED, useToast } from '../ui/toast'
 import type { ContinueWatchingItem } from '@/lib/library/continue-watching'
 import { tmdbImageUrl } from '@/lib/tmdb/image'
@@ -16,6 +18,7 @@ function useMarkWatched({ show, nextEpisode }: ContinueWatchingItem) {
   const [isPending, startTransition] = useTransition()
 
   function mark() {
+    if (isPending) return
     startTransition(async () => {
       const result = await attempt(() => setEpisodeWatched(nextEpisode.id, true))
       toast(
@@ -40,8 +43,13 @@ function preview({ show }: ContinueWatchingItem) {
   return { tmdbId: show.tmdb_id, name: show.name, posterPath: show.poster_path }
 }
 
+const showKey = (item: ContinueWatchingItem) => item.show.id
+
 export function WatchQueue({ items }: { items: ContinueWatchingItem[] }) {
-  const [first, ...rest] = items
+  // The server sorts by last watched; reordering on every mark would slide another
+  // show under the user's finger. The new order shows on the next visit.
+  const [order] = useState(() => items.map(showKey))
+  const [first, ...rest] = inStableOrder(items, showKey, order)
 
   return (
     <div className="flex flex-col gap-4">
@@ -111,7 +119,7 @@ function QueueRow({ item }: { item: ContinueWatchingItem }) {
   const code = `S${nextEpisode.season_number} E${nextEpisode.episode_number}`
 
   return (
-    <li className="flex items-center gap-1 border-b border-border-soft last:border-b-0">
+    <SwipeRow enabled onSwipe={mark} className="flex items-center gap-1">
       <ShowLink show={preview(item)} className="flex min-w-0 flex-1 items-center gap-3.5 py-2.5">
         <PosterTransition tmdbId={show.tmdb_id}>
           <Poster path={show.poster_path} sizes="48px" className="w-12 shrink-0 rounded-lg" />
@@ -140,6 +148,6 @@ function QueueRow({ item }: { item: ContinueWatchingItem }) {
           <CheckIcon size={18} />
         </span>
       </button>
-    </li>
+    </SwipeRow>
   )
 }

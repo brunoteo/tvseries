@@ -209,6 +209,66 @@ h3 {
   }
 }
 
+/* Swipe right on a row to mark it watched (see SwipeRow) */
+.swipe-row {
+  position: relative;
+  contain: content;
+}
+
+.swipe-row[data-swipe] .swipe-track {
+  display: grid;
+  grid-template-columns: 100% 100%;
+  overflow: scroll clip;
+  overscroll-behavior-x: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+
+  &::before {
+    content: '';
+    scroll-snap-align: start;
+    background: var(--color-gold);
+  }
+}
+
+.swipe-content {
+  position: relative;
+  z-index: 2;
+  background: var(--color-canvas);
+}
+
+.swipe-row[data-swipe] .swipe-content {
+  scroll-snap-align: start;
+  scroll-initial-target: nearest;
+}
+
+.swipe-row[data-swipe]::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 1.25rem;
+  width: 1.75rem;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  background: var(--color-ink);
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12.5 5 5 9-11'/></svg>")
+    center / contain no-repeat;
+  transition: scale 0.2s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swipe-row[data-activating]::before {
+    scale: 1.3;
+  }
+}
+
+@media (forced-colors: active) {
+  .swipe-row[data-swipe]::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
 /* Poster morph between a list and the show screen */
 ::view-transition-group(.poster) {
   animation-duration: 320ms;
