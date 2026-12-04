@@ -56,7 +56,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const element = popoverRef.current
-    if (!toast || !element) return
+    if (!toast || !element?.isConnected) return
     // Re-opening moves it to the top of the top layer, above any open sheet.
     if (element.matches(':popover-open')) element.hidePopover()
     element.showPopover()
