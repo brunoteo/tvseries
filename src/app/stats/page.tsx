@@ -1,3 +1,4 @@
+import { BackButton } from '../ui/back-button'
 import { getLibraryStats } from '@/lib/library/stats'
 import type { WatchStatus } from '@/lib/library/types'
 import { createClient } from '@/lib/supabase/server'
@@ -33,7 +34,7 @@ function formatWatchTime(totalMinutes: number): string {
 
 function formatMonthLabel(month: string): string {
   return new Date(`${month}-01T00:00:00Z`).toLocaleString('en-US', {
-    month: 'short',
+    month: 'narrow',
     timeZone: 'UTC',
   })
 }
@@ -44,9 +45,14 @@ export default async function StatsPage() {
 
   if (stats.totalShows === 0) {
     return (
-      <main className="flex flex-col gap-5 px-6 pt-4">
-        <h1 className="font-serif text-[32px] text-primary">Stats</h1>
-        <p className="text-sm text-body">Add a show to see your stats.</p>
+      <main className="page flex flex-col gap-5">
+        <div className="flex items-center gap-2">
+        <div className="-ml-3">
+          <BackButton />
+        </div>
+        <h1 className="font-serif text-4xl">Stats</h1>
+      </div>
+        <p className="text-base text-secondary">Add a show to see your stats.</p>
       </main>
     )
   }
@@ -55,28 +61,33 @@ export default async function StatsPage() {
   const maxMonthlyCount = Math.max(...stats.monthlyActivity.map((entry) => entry.count), 1)
 
   return (
-    <main className="flex flex-col gap-8 px-6 pt-4">
-      <h1 className="font-serif text-[32px] text-primary">Stats</h1>
+    <main className="page flex flex-col gap-8">
+      <div className="flex items-center gap-2">
+        <div className="-ml-3">
+          <BackButton />
+        </div>
+        <h1 className="font-serif text-4xl">Stats</h1>
+      </div>
 
-      <section className="grid grid-cols-3 gap-3">
-        <div className="rounded-2xl bg-surface-strong p-4">
+      <section className="grid grid-cols-3 gap-2.5">
+        <div className="rounded-2xl bg-surface-strong p-3.5">
           <p className="font-serif text-2xl text-primary">{stats.totalShows}</p>
-          <p className="mt-0.5 text-[11px] text-muted">Shows</p>
+          <p className="mt-0.5 text-sm text-muted">Shows</p>
         </div>
-        <div className="rounded-2xl bg-surface-strong p-4">
+        <div className="rounded-2xl bg-surface-strong p-3.5">
           <p className="font-serif text-2xl text-primary">{stats.totalWatchedEpisodes}</p>
-          <p className="mt-0.5 text-[11px] text-muted">Episodes watched</p>
+          <p className="mt-0.5 text-sm text-muted">Episodes</p>
         </div>
-        <div className="rounded-2xl bg-surface-strong p-4">
+        <div className="rounded-2xl bg-surface-strong p-3.5">
           <p className="font-serif text-2xl text-primary">
             {formatWatchTime(stats.totalWatchMinutes)}
           </p>
-          <p className="mt-0.5 text-[11px] text-muted">Time watched</p>
+          <p className="mt-0.5 text-sm text-muted">Watched</p>
         </div>
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xs tracking-[0.14em] text-muted uppercase">By status</h2>
+        <h2 className="text-lg font-semibold">By status</h2>
         <div className="flex h-2 overflow-hidden rounded-full bg-border-soft">
           {STATUS_ORDER.map((status) => {
             const count = stats.statusBreakdown[status]
@@ -93,8 +104,9 @@ export default async function StatsPage() {
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1.5">
           {STATUS_ORDER.filter((status) => stats.statusBreakdown[status] > 0).map((status) => (
-            <p key={status} className="text-[11px] text-muted">
-              {STATUS_LABEL[status]} · {stats.statusBreakdown[status]}
+            <p key={status} className="text-sm text-muted">
+              <span aria-hidden="true" className={`mr-1.5 inline-block size-2.5 rounded-full ${STATUS_BAR_CLASS[status]}`} />
+              {STATUS_LABEL[status]} {stats.statusBreakdown[status]}
             </p>
           ))}
         </div>
@@ -102,13 +114,13 @@ export default async function StatsPage() {
 
       {stats.genreBreakdown.length > 0 ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xs tracking-[0.14em] text-muted uppercase">Top genres</h2>
+          <h2 className="text-lg font-semibold">Top genres</h2>
           <div className="flex flex-col gap-2.5">
             {stats.genreBreakdown.map(({ genre, count }) => (
               <div key={genre} className="flex flex-col gap-1">
                 <div className="flex items-baseline justify-between">
                   <p className="text-sm text-secondary">{genre}</p>
-                  <p className="text-[11px] text-muted">{count}</p>
+                  <p className="text-sm text-muted">{count}</p>
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-border-soft">
                   <div
@@ -124,10 +136,9 @@ export default async function StatsPage() {
 
       {stats.totalWatchedEpisodes > 0 ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xs tracking-[0.14em] text-muted uppercase">
-            Activity, last 12 months
-          </h2>
-          <div className="flex h-24 items-end gap-1.5">
+          <h2 className="text-lg font-semibold">Episodes per month</h2>
+          <p className="text-sm text-muted">Last 12 months, busiest {maxMonthlyCount}</p>
+          <div className="flex h-28 items-end gap-1.5">
             {stats.monthlyActivity.map(({ month, count }) => {
               const heightPercent =
                 count === 0 ? 2 : Math.max(4, (count / maxMonthlyCount) * 100)
@@ -139,7 +150,12 @@ export default async function StatsPage() {
                       style={{ height: `${heightPercent}%` }}
                     />
                   </div>
-                  <p className="text-[9px] text-faint">{formatMonthLabel(month)}</p>
+                  <p className="text-xs text-muted">
+                    <span aria-hidden="true">{formatMonthLabel(month)}</span>
+                    <span className="sr-only">
+                      {month}: {count}
+                    </span>
+                  </p>
                 </div>
               )
             })}

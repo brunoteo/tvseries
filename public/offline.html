@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#191610" />
+    <title>Offline</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        display: grid; place-content: center; min-height: 100dvh; margin: 0; padding: 0 2rem;
+        background: #191610; color: #f4f1ea; font: 1rem/1.5 system-ui, sans-serif;
+      }
+      h1 { margin: 0 0 0.5rem; font-size: 1.75rem; line-height: 1.15; }
+      p { margin: 0 0 1.5rem; color: #c9c3b8; }
+      button {
+        min-height: 3rem; border: 0; border-radius: 0.875rem; background: #e7b768; color: #241f14;
+        font: inherit; font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>You’re offline</h1>
+    <p>Your library needs a connection. Reconnect, then try again.</p>
+    <button type="button" onclick="location.reload()">Try again</button>
+  </body>
+</html>

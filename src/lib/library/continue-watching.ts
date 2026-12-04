@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/database.types'
+import { todayIn } from '@/lib/date/date'
 import { getNextUnseenEpisode } from './next-unseen'
 import type { Episode, Show } from './types'
 import { getLastWatchedAt } from './watched-episodes'
@@ -7,10 +8,32 @@ import { getLastWatchedAt } from './watched-episodes'
 export interface ContinueWatchingItem {
   show: Show
   nextEpisode: Episode
+  /** Aired episodes left to watch, the next one included. */
+  remaining: number
+}
+
+async function countRemaining(
+  supabase: SupabaseClient<Database>,
+  showId: string,
+  today: string,
+): Promise<number> {
+  const { count, error } = await supabase
+    .from('episodes')
+    .select('id, watched_episodes!left(episode_id)', { count: 'exact', head: true })
+    .eq('show_id', showId)
+    .neq('season_number', 0)
+    .lte('air_date', today)
+    .is('watched_episodes', null)
+
+  if (error) {
+    throw new Error(`Failed to count remaining episodes: ${error.message}`)
+  }
+  return count ?? 0
 }
 
 export async function getContinueWatching(
   supabase: SupabaseClient<Database>,
+  today: string = todayIn('UTC'),
 ): Promise<ContinueWatchingItem[]> {
   const { data: shows, error } = await supabase
     .from('shows')
@@ -25,11 +48,12 @@ export async function getContinueWatching(
 
   const items = await Promise.all(
     shows.map(async (show) => {
-      const [nextEpisode, lastWatchedAt] = await Promise.all([
+      const [nextEpisode, lastWatchedAt, remaining] = await Promise.all([
         getNextUnseenEpisode(supabase, show.id),
         getLastWatchedAt(supabase, show.id),
+        countRemaining(supabase, show.id, today),
       ])
-      return nextEpisode ? { show, nextEpisode, lastWatchedAt } : null
+      return nextEpisode ? { show, nextEpisode, remaining, lastWatchedAt } : null
     }),
   )
 
@@ -45,5 +69,5 @@ export async function getContinueWatching(
     return b.lastWatchedAt.localeCompare(a.lastWatchedAt)
   })
 
-  return found.map(({ show, nextEpisode }) => ({ show, nextEpisode }))
+  return found.map(({ show, nextEpisode, remaining }) => ({ show, nextEpisode, remaining }))
 }

@@ -61,16 +61,17 @@ async function loadShowState(
   return { watchStatus: data.watch_status, tmdbStatus: data.status }
 }
 
+/** Returns the status the show had before, when this call changed it; null otherwise. */
 export async function reconcileWatchStatusAfterWatchChange(
   supabase: SupabaseClient<Database>,
   showId: string,
-): Promise<void> {
+): Promise<WatchStatus | null> {
   const { watchStatus, tmdbStatus } = await loadShowState(supabase, showId)
   const progress = await getProgress(supabase, showId)
   const next = reconcileAfterWatchChange(watchStatus, tmdbStatus, progress)
-  if (next) {
-    await setWatchStatus(supabase, showId, next)
-  }
+  if (!next) return null
+  await setWatchStatus(supabase, showId, next)
+  return watchStatus
 }
 
 export async function reconcileWatchStatusAfterRefresh(

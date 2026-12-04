@@ -30,4 +30,10 @@ describe('isPublicPath', () => {
     expect(isPublicPath('/manifest.webmanifest.evil')).toBe(false)
     expect(isPublicPath('/manifest.webmanifest/extra')).toBe(false)
   })
+
+  it('treats the offline fallback and its service worker as public', () => {
+    expect(isPublicPath('/sw.js')).toBe(true)
+    expect(isPublicPath('/offline.html')).toBe(true)
+    expect(isPublicPath('/sw.js/extra')).toBe(false)
+  })
 })

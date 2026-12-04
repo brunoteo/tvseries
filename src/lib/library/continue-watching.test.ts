@@ -82,6 +82,7 @@ describe('getContinueWatching', () => {
     expect(result).toHaveLength(1)
     expect(result[0].show.id).toBe(show.id)
     expect(result[0].nextEpisode.episode_number).toBe(1)
+    expect(result[0].remaining).toBe(2)
   })
 
   it('excludes shows that are not marked watching', async () => {

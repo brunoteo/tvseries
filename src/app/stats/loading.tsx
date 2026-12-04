@@ -1,7 +1,7 @@
 export default function StatsLoading() {
   return (
-    <main className="flex flex-col gap-8 px-6 pt-4">
-      <div className="skeleton h-7 w-20 rounded" />
+    <main className="page flex flex-col gap-8" aria-busy="true">
+      <div className="skeleton h-11 w-28 rounded" />
 
       <section className="grid grid-cols-3 gap-3">
         {[0, 1, 2].map((i) => (
