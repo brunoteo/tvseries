@@ -49,7 +49,7 @@ export async function getContinueWatching(
   const items = await Promise.all(
     shows.map(async (show) => {
       const [nextEpisode, lastWatchedAt, remaining] = await Promise.all([
-        getNextUnseenEpisode(supabase, show.id),
+        getNextUnseenEpisode(supabase, show.id, today),
         getLastWatchedAt(supabase, show.id),
         countRemaining(supabase, show.id, today),
       ])

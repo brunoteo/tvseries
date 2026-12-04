@@ -5,6 +5,8 @@ import { toggleEpisodeWatched } from './watched-episodes'
 import { getNextUnseenEpisode } from './next-unseen'
 import type { NewShowInput } from './types'
 
+const TODAY = '2026-01-01'
+
 const showForNextUnseen: NewShowInput = {
   tmdbId: 500,
   name: 'Next Unseen Show',
@@ -72,7 +74,7 @@ describe('getNextUnseenEpisode', () => {
 
     const show = await addShow(testUser.supabase, showForNextUnseen)
 
-    const next = await getNextUnseenEpisode(testUser.supabase, show.id)
+    const next = await getNextUnseenEpisode(testUser.supabase, show.id, TODAY)
 
     expect(next?.name).toBe('S1E1')
   });
@@ -90,7 +92,7 @@ describe('getNextUnseenEpisode', () => {
     const first = episodes!.find((e) => e.name === 'S1E1')!
     await toggleEpisodeWatched(testUser.supabase, first.id, true)
 
-    const next = await getNextUnseenEpisode(testUser.supabase, show.id)
+    const next = await getNextUnseenEpisode(testUser.supabase, show.id, TODAY)
     expect(next?.name).toBe('S1E2')
   })
 
@@ -109,7 +111,20 @@ describe('getNextUnseenEpisode', () => {
       await toggleEpisodeWatched(testUser.supabase, episode.id, true)
     }
 
-    const next = await getNextUnseenEpisode(testUser.supabase, show.id)
+    const next = await getNextUnseenEpisode(testUser.supabase, show.id, TODAY)
     expect(next).toBeNull()
+  })
+
+  it("counts an episode as aired from the user's own today, not the database's", async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, showForNextUnseen)
+
+    // S1E1 airs on 2020-02-01.
+    expect(await getNextUnseenEpisode(testUser.supabase, show.id, '2020-01-31')).toBeNull()
+    expect((await getNextUnseenEpisode(testUser.supabase, show.id, '2020-02-01'))?.name).toBe(
+      'S1E1',
+    )
   })
 })
