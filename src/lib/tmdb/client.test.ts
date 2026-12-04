@@ -273,3 +273,15 @@ describe('tmdb client', () => {
     })
   })
 })
+
+describe('TMDB ids', () => {
+  it.each([0, -1, 1.5, NaN, '1/../../account'])('rejects %s before any request', async (id) => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(getShowDetails(id as number)).rejects.toThrow('Invalid TMDB id')
+    await expect(getSeasonDetails(id as number, 1)).rejects.toThrow('Invalid TMDB id')
+    await expect(getSeasonDetails(1, '../x' as unknown as number)).rejects.toThrow('Invalid TMDB id')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+})

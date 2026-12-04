@@ -37,7 +37,16 @@ async function change<T>(
   }
 }
 
-async function fetchShowInput(tmdbId: number) {
+async function requireUser(supabase: SupabaseClient<Database>): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) throw new Error('Not signed in')
+}
+
+/** TMDB is not behind row-level security, and /login accepts action calls without a session. */
+async function fetchShowInput(supabase: SupabaseClient<Database>, tmdbId: number) {
+  await requireUser(supabase)
   const show = await getShowDetails(tmdbId)
   const seasons = await Promise.all(
     show.seasons.map((season) => getSeasonDetails(tmdbId, season.seasonNumber)),
@@ -92,14 +101,15 @@ export async function removeFromLibrary(showId: string): Promise<ActionResult<vo
 
 export async function addToLibrary(tmdbId: number): Promise<ActionResult<void>> {
   return change(async (supabase) => {
-    await addShow(supabase, await fetchShowInput(tmdbId))
+    await addShow(supabase, await fetchShowInput(supabase, tmdbId))
   })
 }
 
 /** Throws on failure: the refresh-all run reports each show's error. */
 export async function refreshShowFromTmdb(showId: string, tmdbId: number): Promise<void> {
-  const input = await fetchShowInput(tmdbId)
-  await refreshShow(await createClient(), showId, input)
+  const supabase = await createClient()
+  const input = await fetchShowInput(supabase, tmdbId)
+  await refreshShow(supabase, showId, input)
   revalidatePath(`/show/${tmdbId}`)
 }
 

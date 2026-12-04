@@ -118,7 +118,13 @@ export async function getTrendingShows(): Promise<TmdbSearchResult[]> {
   )
 }
 
+/** Server actions pass ids straight from the request: types don't hold at runtime. */
+function assertPathNumber(value: number, min: number): void {
+  if (!Number.isSafeInteger(value) || value < min) throw new Error('Invalid TMDB id')
+}
+
 export async function getShowDetails(tmdbId: number): Promise<TmdbShowDetails> {
+  assertPathNumber(tmdbId, 1)
   const data = await tmdbFetch<RawShowDetailsResponse>(`/tv/${tmdbId}`)
   return {
     id: data.id,
@@ -144,6 +150,8 @@ export async function getSeasonDetails(
   tmdbId: number,
   seasonNumber: number,
 ): Promise<TmdbSeasonDetails> {
+  assertPathNumber(tmdbId, 1)
+  assertPathNumber(seasonNumber, 0)
   const data = await tmdbFetch<RawSeasonDetailsResponse>(
     `/tv/${tmdbId}/season/${seasonNumber}`,
   )
