@@ -1,4 +1,5 @@
 import { BackButton } from '../ui/back-button'
+import { getTimeZone } from '@/lib/date/server'
 import { getLibraryStats } from '@/lib/library/stats'
 import type { WatchStatus } from '@/lib/library/types'
 import { createClient } from '@/lib/supabase/server'
@@ -41,7 +42,7 @@ function formatMonthLabel(month: string): string {
 
 export default async function StatsPage() {
   const supabase = await createClient()
-  const stats = await getLibraryStats(supabase)
+  const stats = await getLibraryStats(supabase, await getTimeZone())
 
   if (stats.totalShows === 0) {
     return (

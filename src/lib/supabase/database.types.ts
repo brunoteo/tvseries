@@ -209,9 +209,9 @@ export type Database = {
         }
         Returns: string
       }
-      get_library_stats: { Args: never; Returns: Json }
+      get_library_stats: { Args: { p_time_zone?: string }; Returns: Json }
       next_unseen_episode: {
-        Args: { p_show_id: string }
+        Args: { p_show_id: string; p_today?: string }
         Returns: {
           air_date: string | null
           episode_number: number

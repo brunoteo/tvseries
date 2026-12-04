@@ -20,10 +20,12 @@ interface RawLibraryStats {
   monthly_activity: { month: string; count: number }[]
 }
 
+/** Monthly activity is counted in calendar months of `timeZone` (IANA name). */
 export async function getLibraryStats(
   supabase: SupabaseClient<Database>,
+  timeZone: string = 'UTC',
 ): Promise<LibraryStats> {
-  const { data, error } = await supabase.rpc('get_library_stats')
+  const { data, error } = await supabase.rpc('get_library_stats', { p_time_zone: timeZone })
 
   if (error || !data) {
     throw new Error(`Failed to load library stats: ${error?.message}`)

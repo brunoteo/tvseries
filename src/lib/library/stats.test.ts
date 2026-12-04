@@ -231,6 +231,52 @@ describe('getLibraryStats', () => {
     expect(months).toEqual([...months].sort())
   })
 
+  it("puts a watch in the user's month, not the UTC one", async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(
+      testUser.supabase,
+      showWithEpisodes(921, [], [
+        {
+          tmdbEpisodeId: 1,
+          seasonNumber: 1,
+          episodeNumber: 1,
+          name: 'Boundary',
+          overview: null,
+          airDate: '2020-01-01',
+          stillPath: null,
+          runtime: 30,
+        },
+      ]),
+    )
+    const { data: episodes } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', show.id)
+
+    // 00:30 on the 1st of last month in Tokyo (UTC+9, no daylight saving)
+    // is still the month before in UTC.
+    const now = new Date()
+    const tokyoMonthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1, 0, 30)
+    const watchedAt = new Date(tokyoMonthStart - 9 * 60 * 60 * 1000)
+    const { error: insertError } = await testUser.supabase
+      .from('watched_episodes')
+      .insert({ episode_id: episodes![0].id, watched_at: watchedAt.toISOString() })
+    if (insertError) throw new Error(`Failed to insert watched episode: ${insertError.message}`)
+
+    const tokyoMonth = monthKey(new Date(tokyoMonthStart))
+    const utcMonth = monthKey(watchedAt)
+    const inTokyo = await getLibraryStats(testUser.supabase, 'Asia/Tokyo')
+    const inUtc = await getLibraryStats(testUser.supabase, 'UTC')
+
+    const count = (stats: typeof inTokyo, month: string) =>
+      stats.monthlyActivity.find((entry) => entry.month === month)?.count
+    expect(count(inTokyo, tokyoMonth)).toBe(1)
+    expect(count(inTokyo, utcMonth)).toBe(0)
+    expect(count(inUtc, utcMonth)).toBe(1)
+  })
+
   it('reports exact status breakdown counts', async () => {
     const testUser = await createTestUserClient()
     cleanup = testUser.cleanup
