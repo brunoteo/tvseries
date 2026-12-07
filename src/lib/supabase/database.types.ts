@@ -209,6 +209,7 @@ export type Database = {
         }
         Returns: string
       }
+      continue_watching: { Args: { p_today?: string }; Returns: Json }
       get_library_stats: { Args: { p_time_zone?: string }; Returns: Json }
       next_unseen_episode: {
         Args: { p_limit?: number; p_show_id: string; p_today?: string }

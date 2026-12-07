@@ -38,10 +38,8 @@ async function change<T>(
 }
 
 async function requireUser(supabase: SupabaseClient<Database>): Promise<void> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) throw new Error('Not signed in')
+  const { data } = await supabase.auth.getClaims()
+  if (!data?.claims) throw new Error('Not signed in')
 }
 
 /** TMDB is not behind row-level security, and /login accepts action calls without a session. */

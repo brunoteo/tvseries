@@ -107,6 +107,30 @@ describe('getContinueWatching', () => {
     expect(item.remaining).toBe(1)
   })
 
+  it('returns show and episode rows exactly as the tables do', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, { ...pastShow, voteAverage: 8.25, voteCount: 12 })
+    await setWatchStatus(testUser.supabase, show.id, 'watching')
+    const { data: showRow } = await testUser.supabase
+      .from('shows')
+      .select('*')
+      .eq('id', show.id)
+      .single()
+    const { data: episodeRows } = await testUser.supabase
+      .from('episodes')
+      .select('*')
+      .eq('show_id', show.id)
+      .order('episode_number')
+
+    const [item] = await getContinueWatching(testUser.supabase)
+
+    expect(item.show).toEqual(showRow)
+    expect(item.nextEpisode).toEqual(episodeRows![0])
+    expect(item.followingEpisode).toEqual(episodeRows![1])
+  })
+
   it('excludes shows that are not marked watching', async () => {
     const testUser = await createTestUserClient()
     cleanup = testUser.cleanup

@@ -13,7 +13,7 @@ export async function proxy(request: NextRequest) {
         getAll() {
           return request.cookies.getAll()
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet, headers) {
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value),
           )
@@ -21,18 +21,22 @@ export async function proxy(request: NextRequest) {
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options),
           )
+          // A response that sets session cookies must never be cached.
+          Object.entries(headers).forEach(([key, value]) =>
+            supabaseResponse.headers.set(key, value),
+          )
         },
       },
     },
   )
 
-  // Do not run code between createServerClient and getUser(): it keeps the
-  // session cookie in sync and avoids random logouts. Do not remove getUser().
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // Do not run code between createServerClient and getClaims(): it refreshes
+  // the session cookie and avoids random logouts. Do not remove getClaims().
+  // With the project's asymmetric signing keys it verifies the token locally,
+  // with no call to Supabase Auth on every request.
+  const { data } = await supabase.auth.getClaims()
 
-  if (!user && !isPublicPath(request.nextUrl.pathname)) {
+  if (!data?.claims && !isPublicPath(request.nextUrl.pathname)) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)
