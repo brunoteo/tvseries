@@ -82,7 +82,29 @@ describe('getContinueWatching', () => {
     expect(result).toHaveLength(1)
     expect(result[0].show.id).toBe(show.id)
     expect(result[0].nextEpisode.episode_number).toBe(1)
+    expect(result[0].followingEpisode?.episode_number).toBe(2)
     expect(result[0].remaining).toBe(2)
+  })
+
+  it('has no following episode when the next one is the last aired', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, pastShow)
+    await setWatchStatus(testUser.supabase, show.id, 'watching')
+    const { data: first } = await testUser.supabase
+      .from('episodes')
+      .select('id')
+      .eq('show_id', show.id)
+      .eq('episode_number', 1)
+      .single()
+    await toggleEpisodeWatched(testUser.supabase, first!.id, true)
+
+    const [item] = await getContinueWatching(testUser.supabase)
+
+    expect(item.nextEpisode.episode_number).toBe(2)
+    expect(item.followingEpisode).toBeNull()
+    expect(item.remaining).toBe(1)
   })
 
   it('excludes shows that are not marked watching', async () => {
