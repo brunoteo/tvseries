@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { createTestUserClient } from './test-helpers'
 import { addShow } from './add-show'
 import { toggleEpisodeWatched } from './watched-episodes'
-import { getNextUnseenEpisode } from './next-unseen'
+import { getNextUnseenEpisode, getNextUnseenEpisodes } from './next-unseen'
 import type { NewShowInput } from './types'
 
 const TODAY = '2026-01-01'
@@ -126,5 +126,18 @@ describe('getNextUnseenEpisode', () => {
     expect((await getNextUnseenEpisode(testUser.supabase, show.id, '2020-02-01'))?.name).toBe(
       'S1E1',
     )
+  })
+
+  it('returns the next episodes in watch order, up to the limit, aired only', async () => {
+    const testUser = await createTestUserClient()
+    cleanup = testUser.cleanup
+
+    const show = await addShow(testUser.supabase, showForNextUnseen)
+
+    const two = await getNextUnseenEpisodes(testUser.supabase, show.id, TODAY, 2)
+    expect(two.map((e) => e.name)).toEqual(['S1E1', 'S1E2'])
+
+    const all = await getNextUnseenEpisodes(testUser.supabase, show.id, TODAY, 10)
+    expect(all.map((e) => e.name)).toEqual(['S1E1', 'S1E2'])
   })
 })

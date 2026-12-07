@@ -1,13 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/database.types'
 import { todayIn } from '@/lib/date/date'
-import { getNextUnseenEpisode } from './next-unseen'
+import { getNextUnseenEpisodes } from './next-unseen'
 import type { Episode, Show } from './types'
 import { getLastWatchedAt } from './watched-episodes'
 
 export interface ContinueWatchingItem {
   show: Show
   nextEpisode: Episode
+  /** The aired, unseen episode after `nextEpisode`: the card moves to it once that is watched. */
+  followingEpisode: Episode | null
   /** Aired episodes left to watch, the next one included. */
   remaining: number
 }
@@ -48,12 +50,14 @@ export async function getContinueWatching(
 
   const items = await Promise.all(
     shows.map(async (show) => {
-      const [nextEpisode, lastWatchedAt, remaining] = await Promise.all([
-        getNextUnseenEpisode(supabase, show.id, today),
+      const [[nextEpisode, followingEpisode = null], lastWatchedAt, remaining] = await Promise.all([
+        getNextUnseenEpisodes(supabase, show.id, today, 2),
         getLastWatchedAt(supabase, show.id),
         countRemaining(supabase, show.id, today),
       ])
-      return nextEpisode ? { show, nextEpisode, remaining, lastWatchedAt } : null
+      return nextEpisode
+        ? { show, nextEpisode, followingEpisode, remaining, lastWatchedAt }
+        : null
     }),
   )
 
@@ -69,5 +73,10 @@ export async function getContinueWatching(
     return b.lastWatchedAt.localeCompare(a.lastWatchedAt)
   })
 
-  return found.map(({ show, nextEpisode, remaining }) => ({ show, nextEpisode, remaining }))
+  return found.map(({ show, nextEpisode, followingEpisode, remaining }) => ({
+    show,
+    nextEpisode,
+    followingEpisode,
+    remaining,
+  }))
 }

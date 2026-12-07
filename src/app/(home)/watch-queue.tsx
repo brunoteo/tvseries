@@ -1,7 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import { useState, useTransition } from 'react'
+import { createContext, use, useOptimistic, useState, useTransition } from 'react'
+import { advanceQueue, type QueueItem } from './advance-queue'
 import { inStableOrder } from './stable-order'
 import { attempt } from '../action-result'
 import { setEpisodeWatched } from '../actions'
@@ -13,13 +14,21 @@ import { SAVE_FAILED, useToast } from '../ui/toast'
 import type { ContinueWatchingItem } from '@/lib/library/continue-watching'
 import { tmdbImageUrl } from '@/lib/tmdb/image'
 
-function useMarkWatched({ show, nextEpisode }: ContinueWatchingItem) {
-  const toast = useToast()
-  const [isPending, startTransition] = useTransition()
+const MarkContext = createContext<(item: QueueItem) => void>(() => {})
 
-  function mark() {
-    if (isPending) return
+/**
+ * Marking moves the card on at once; the save and its undo toast follow. If the
+ * save fails, the queue goes back to what the server last sent.
+ */
+function useMarkWatched(items: ContinueWatchingItem[]) {
+  const toast = useToast()
+  const [, startTransition] = useTransition()
+  const [queue, advance] = useOptimistic<QueueItem[], string>(items, advanceQueue)
+
+  function mark({ show, nextEpisode, saving }: QueueItem) {
+    if (saving) return
     startTransition(async () => {
+      advance(show.id)
       const result = await attempt(() => setEpisodeWatched(nextEpisode.id, true))
       toast(
         result.ok
@@ -32,7 +41,7 @@ function useMarkWatched({ show, nextEpisode }: ContinueWatchingItem) {
     })
   }
 
-  return { isPending, mark }
+  return { queue, mark }
 }
 
 function leftLabel(remaining: number): string {
@@ -43,31 +52,37 @@ function preview({ show }: ContinueWatchingItem) {
   return { tmdbId: show.tmdb_id, name: show.name, posterPath: show.poster_path }
 }
 
-const showKey = (item: ContinueWatchingItem) => item.show.id
+const showKey = (item: QueueItem) => item.show.id
 
 export function WatchQueue({ items }: { items: ContinueWatchingItem[] }) {
   // The server sorts by last watched; reordering on every mark would slide another
   // show under the user's finger. The new order shows on the next visit.
   const [order] = useState(() => items.map(showKey))
-  const [first, ...rest] = inStableOrder(items, showKey, order)
+  const { queue, mark } = useMarkWatched(items)
+  const [first, ...rest] = inStableOrder(queue, showKey, order)
+
+  // The last card can leave at once; the page shows its empty state once the save lands.
+  if (!first) return null
 
   return (
-    <div className="flex flex-col gap-4">
-      <QueueHero key={first.show.id} item={first} />
-      {rest.length > 0 ? (
-        <ul>
-          {rest.map((item) => (
-            <QueueRow key={item.show.id} item={item} />
-          ))}
-        </ul>
-      ) : null}
-    </div>
+    <MarkContext value={mark}>
+      <div className="flex flex-col gap-4">
+        <QueueHero key={first.show.id} item={first} />
+        {rest.length > 0 ? (
+          <ul>
+            {rest.map((item) => (
+              <QueueRow key={item.show.id} item={item} />
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </MarkContext>
   )
 }
 
-function QueueHero({ item }: { item: ContinueWatchingItem }) {
-  const { show, nextEpisode, remaining } = item
-  const { isPending, mark } = useMarkWatched(item)
+function QueueHero({ item }: { item: QueueItem }) {
+  const { show, nextEpisode, remaining, saving } = item
+  const mark = use(MarkContext)
   const imageUrl = tmdbImageUrl(show.backdrop_path ?? show.poster_path, 'w780')
 
   return (
@@ -101,25 +116,25 @@ function QueueHero({ item }: { item: ContinueWatchingItem }) {
       <div className="p-5 pt-4">
         <button
           type="button"
-          onClick={mark}
-          disabled={isPending}
+          onClick={() => mark(item)}
+          disabled={saving}
           className="pressable flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-gold text-base font-semibold text-ink disabled:opacity-60"
         >
           <CheckIcon />
-          {isPending ? 'Saving' : 'Mark watched'}
+          {saving ? 'Saving' : 'Mark watched'}
         </button>
       </div>
     </article>
   )
 }
 
-function QueueRow({ item }: { item: ContinueWatchingItem }) {
-  const { show, nextEpisode, remaining } = item
-  const { isPending, mark } = useMarkWatched(item)
+function QueueRow({ item }: { item: QueueItem }) {
+  const { show, nextEpisode, remaining, saving } = item
+  const mark = use(MarkContext)
   const code = `S${nextEpisode.season_number} E${nextEpisode.episode_number}`
 
   return (
-    <SwipeRow enabled onSwipe={mark} className="flex items-center gap-1">
+    <SwipeRow enabled={!saving} onSwipe={() => mark(item)} className="flex items-center gap-1">
       <ShowLink show={preview(item)} className="flex min-w-0 flex-1 items-center gap-3.5 py-2.5">
         <PosterTransition tmdbId={show.tmdb_id}>
           <Poster path={show.poster_path} sizes="48px" className="w-12 shrink-0 rounded-lg" />
@@ -135,14 +150,14 @@ function QueueRow({ item }: { item: ContinueWatchingItem }) {
       </ShowLink>
       <button
         type="button"
-        onClick={mark}
-        disabled={isPending}
+        onClick={() => mark(item)}
+        disabled={saving}
         aria-label={`Mark ${show.name} ${code} watched`}
         className="pressable flex size-12 shrink-0 items-center justify-center"
       >
         <span
           className={`flex size-9 items-center justify-center rounded-full border-2 ${
-            isPending ? 'border-gold bg-gold text-ink' : 'border-white/40 text-secondary'
+            saving ? 'border-gold bg-gold text-ink' : 'border-white/40 text-secondary'
           }`}
         >
           <CheckIcon size={18} />
