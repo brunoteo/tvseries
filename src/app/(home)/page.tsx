@@ -16,14 +16,8 @@ export default async function Home() {
   const today = await getToday()
   const supabase = await createClient()
 
-  const [
-    {
-      data: { user },
-    },
-    queue,
-    upcoming,
-  ] = await Promise.all([
-    supabase.auth.getUser(),
+  const [{ data: auth }, queue, upcoming] = await Promise.all([
+    supabase.auth.getClaims(),
     getContinueWatching(supabase, today),
     getCalendar(supabase, { from: addDays(today, 1), to: addDays(today, COMING_UP_DAYS) }),
   ])
@@ -32,7 +26,7 @@ export default async function Home() {
     <main className="page flex flex-col gap-8">
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-4xl">Up next</h1>
-        <AccountMenu userEmail={user?.email ?? null} />
+        <AccountMenu userEmail={auth?.claims.email ?? null} />
       </div>
 
       {queue.length > 0 ? (

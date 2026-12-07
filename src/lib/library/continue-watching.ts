@@ -1,9 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/database.types'
 import { todayIn } from '@/lib/date/date'
-import { getNextUnseenEpisodes } from './next-unseen'
 import type { Episode, Show } from './types'
-import { getLastWatchedAt } from './watched-episodes'
 
 export interface ContinueWatchingItem {
   show: Show
@@ -14,69 +12,31 @@ export interface ContinueWatchingItem {
   remaining: number
 }
 
-async function countRemaining(
-  supabase: SupabaseClient<Database>,
-  showId: string,
-  today: string,
-): Promise<number> {
-  const { count, error } = await supabase
-    .from('episodes')
-    .select('id, watched_episodes!left(episode_id)', { count: 'exact', head: true })
-    .eq('show_id', showId)
-    .neq('season_number', 0)
-    .lte('air_date', today)
-    .is('watched_episodes', null)
-
-  if (error) {
-    throw new Error(`Failed to count remaining episodes: ${error.message}`)
-  }
-  return count ?? 0
+/** One entry of the `continue_watching` database function. */
+interface QueueRow {
+  show: Show
+  next_episodes: Episode[]
+  remaining: number
 }
 
+/**
+ * Watching shows with an aired, unseen episode, most recently watched first;
+ * shows never watched go last, oldest added first.
+ */
 export async function getContinueWatching(
   supabase: SupabaseClient<Database>,
   today: string = todayIn('UTC'),
 ): Promise<ContinueWatchingItem[]> {
-  const { data: shows, error } = await supabase
-    .from('shows')
-    .select('*')
-    .eq('watch_status', 'watching')
-    .order('added_at', { ascending: true })
+  const { data, error } = await supabase.rpc('continue_watching', { p_today: today })
 
   if (error) {
-    throw new Error(`Failed to load watching shows: ${error.message}`)
+    throw new Error(`Failed to load the watch queue: ${error.message}`)
   }
-  if (!shows || shows.length === 0) return []
 
-  const items = await Promise.all(
-    shows.map(async (show) => {
-      const [[nextEpisode, followingEpisode = null], lastWatchedAt, remaining] = await Promise.all([
-        getNextUnseenEpisodes(supabase, show.id, today, 2),
-        getLastWatchedAt(supabase, show.id),
-        countRemaining(supabase, show.id, today),
-      ])
-      return nextEpisode
-        ? { show, nextEpisode, followingEpisode, remaining, lastWatchedAt }
-        : null
-    }),
-  )
-
-  const found = items.filter(
-    (item): item is ContinueWatchingItem & { lastWatchedAt: string | null } =>
-      item !== null,
-  )
-
-  found.sort((a, b) => {
-    if (a.lastWatchedAt === b.lastWatchedAt) return 0
-    if (a.lastWatchedAt === null) return 1
-    if (b.lastWatchedAt === null) return -1
-    return b.lastWatchedAt.localeCompare(a.lastWatchedAt)
-  })
-
-  return found.map(({ show, nextEpisode, followingEpisode, remaining }) => ({
+  return (data as unknown as QueueRow[]).map(({ show, next_episodes, remaining }) => ({
     show,
-    nextEpisode,
-    followingEpisode,
+    nextEpisode: next_episodes[0],
+    followingEpisode: next_episodes[1] ?? null,
     remaining,
   }))
 }

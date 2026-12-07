@@ -1,7 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/database.types'
 import { hasAired, todayIn } from '@/lib/date/date'
-import { reconcileWatchStatusAfterWatchChange } from './reconcile-watch-status'
+import {
+  loadShowState,
+  reconcileWatchStatusAfterWatchChange,
+  type ShowState,
+} from './reconcile-watch-status'
 import type { WatchStatus } from './types'
 import { setWatchStatus } from './watch-status'
 
@@ -56,19 +60,24 @@ async function deleteWatched(
   return removed
 }
 
+/** Saves the change while reading the show's status, when not known yet, at the same time. */
 async function applyChange(
   supabase: SupabaseClient<Database>,
   showId: string,
   episodeIds: string[],
   watched: boolean,
+  knownState?: ShowState,
 ): Promise<WatchChange> {
-  const rows = watched
-    ? await insertWatched(
-        supabase,
-        episodeIds.map((episodeId) => ({ episode_id: episodeId })),
-      )
-    : await deleteWatched(supabase, episodeIds)
-  const previousStatus = await reconcileWatchStatusAfterWatchChange(supabase, showId)
+  const [rows, state] = await Promise.all([
+    watched
+      ? insertWatched(
+          supabase,
+          episodeIds.map((episodeId) => ({ episode_id: episodeId })),
+        )
+      : deleteWatched(supabase, episodeIds),
+    knownState ?? loadShowState(supabase, showId),
+  ])
+  const previousStatus = await reconcileWatchStatusAfterWatchChange(supabase, showId, state)
   return { showId, watched, rows, previousStatus }
 }
 
@@ -79,7 +88,7 @@ export async function toggleEpisodeWatched(
 ): Promise<WatchChange> {
   const { data: episode, error } = await supabase
     .from('episodes')
-    .select('show_id')
+    .select('show_id, shows(watch_status, status)')
     .eq('id', episodeId)
     .single()
 
@@ -87,7 +96,10 @@ export async function toggleEpisodeWatched(
     throw new Error(`Failed to load episode: ${error?.message}`)
   }
 
-  return applyChange(supabase, episode.show_id, [episodeId], watched)
+  return applyChange(supabase, episode.show_id, [episodeId], watched, {
+    watchStatus: episode.shows.watch_status,
+    tmdbStatus: episode.shows.status,
+  })
 }
 
 /** Marking skips episodes that have not aired; unmarking clears the whole season. */
@@ -145,24 +157,6 @@ export async function undoWatchChange(
   if (change.previousStatus) {
     await setWatchStatus(supabase, change.showId, change.previousStatus)
   }
-}
-
-export async function getLastWatchedAt(
-  supabase: SupabaseClient<Database>,
-  showId: string,
-): Promise<string | null> {
-  const { data, error } = await supabase
-    .from('watched_episodes')
-    .select('watched_at, episodes!inner(show_id)')
-    .eq('episodes.show_id', showId)
-    .order('watched_at', { ascending: false })
-    .limit(1)
-
-  if (error) {
-    throw new Error(`Failed to load last watched time: ${error.message}`)
-  }
-
-  return data?.[0]?.watched_at ?? null
 }
 
 export async function getWatchedEpisodeIds(

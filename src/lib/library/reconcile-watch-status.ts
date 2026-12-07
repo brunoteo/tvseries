@@ -44,10 +44,15 @@ export function reconcileAfterRefresh(
   return null
 }
 
-async function loadShowState(
+export interface ShowState {
+  watchStatus: WatchStatus
+  tmdbStatus: string | null
+}
+
+export async function loadShowState(
   supabase: SupabaseClient<Database>,
   showId: string,
-): Promise<{ watchStatus: WatchStatus; tmdbStatus: string | null }> {
+): Promise<ShowState> {
   const { data, error } = await supabase
     .from('shows')
     .select('watch_status, status')
@@ -61,12 +66,16 @@ async function loadShowState(
   return { watchStatus: data.watch_status, tmdbStatus: data.status }
 }
 
-/** Returns the status the show had before, when this call changed it; null otherwise. */
+/**
+ * Returns the status the show had before, when this call changed it; null otherwise.
+ * `state` may be read before the watch change: a watch change does not touch it.
+ */
 export async function reconcileWatchStatusAfterWatchChange(
   supabase: SupabaseClient<Database>,
   showId: string,
+  state?: ShowState,
 ): Promise<WatchStatus | null> {
-  const { watchStatus, tmdbStatus } = await loadShowState(supabase, showId)
+  const { watchStatus, tmdbStatus } = state ?? (await loadShowState(supabase, showId))
   const progress = await getProgress(supabase, showId)
   const next = reconcileAfterWatchChange(watchStatus, tmdbStatus, progress)
   if (!next) return null
